@@ -1,0 +1,38 @@
+NUSAVERA COMPANY WEBSITE TEMPLATE
+
+Penyesuaian yang sudah dilakukan:
+- Brand Garisdev -> Nusavera / Nusavera Teknologi
+- Warna utama: #0eb4ad (teal) dan #003d96 (blue)
+- Logo Nusavera dari file yang diberikan digunakan pada navigasi/favicon template
+- Struktur, halaman, layout, dan mayoritas isi template lama dipertahankan
+- Email info@nusavera.co.id saat ini bersifat placeholder template; ganti dengan alamat resmi sebelum publish
+
+Entry point utama: index.html
+
+V3 - Penyederhanaan navigasi:
+- Navigasi utama: Beranda, Tentang Kami, Kontak.
+- About: hapus tombol Explore Portfolio dan overlay shield/View Case Studies.
+  Gambar company profile tetap ditampilkan tanpa tautan.
+- Beranda: hapus CTA View Case Studies yang menuju Portfolio.
+- Kontak: informasi Focus menjadi teks biasa, bukan tautan Portfolio.
+- Halaman dan aset Portfolio/Blog lama tetap disimpan sebagai arsip template.
+- Tidak ada migrasi framework, perubahan konten utama, atau penggantian aset client.
+- Asset logo client asli dipertahankan; referensi yang sudah diperbaiki di V2 tidak diubah.
+
+PENTING SEBELUM PUBLIKASI:
+- Email, nomor WhatsApp, alamat, legalitas perusahaan, dan tautan sosial
+  perlu diverifikasi/diganti dengan data resmi Nusavera.
+- Gambar company profile/legalitas serta logo client berasal dari template awal
+  Garisdev. Jangan menganggapnya sebagai legalitas atau daftar client Nusavera
+  sebelum mendapat persetujuan dan data resmi dari perusahaan.
+- Template ini belum mencakup backend atau pengujian pengiriman formulir kontak.
+
+Update v4: header logo replaced with transparent Nusavera full logo PNG, and favicon/web icon replaced with Nusavera N icon PNG.
+Update v5: header logo switched to the latest approved full Nusavera logo, favicon switched to the latest N icon, and asset filenames were versioned to avoid browser cache.
+
+V6 header correction: uses the two user-approved PNG files without regenerating them. Removes the forced white logo box and 220px image cap, adds a light integrated header reading surface for the dark wordmark, and provides browser favicon sizes. All page content and client assets are retained.
+Update v7: header background behind the logo now matches the rest of the dark header; the previous light/white treatment was removed.
+
+Update v8: About hero uses images/about-technology-v8.jpg, replacing the three-person slideshow with one static background. The dark text overlay remains. No other page content or branding changed.
+
+Update v9: replaced the header logo with the exact user-supplied transparent PNG. All HTML header references now use images/nusavera-header-v9.png. The N favicon, dark navbar, About background, and other template content remain unchanged.

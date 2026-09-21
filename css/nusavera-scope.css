@@ -1,0 +1,5 @@
+/* Nusavera V3: three-page template scope.
+   The About introduction is informational; portfolio controls were removed. */
+.gd-about #sec1 .main-about.gd-about-intro p:last-child {
+    margin-bottom: 0;
+}

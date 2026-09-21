@@ -1,0 +1,10 @@
+/* Nusavera v8: static About hero using the supplied technology image. */
+.content.gd-about .about-tech-hero-bg {
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.content.gd-about .fixed-column-wrap-content > .overlay {
+    background: linear-gradient(90deg, rgba(2, 10, 28, 0.76) 0%, rgba(2, 10, 28, 0.58) 55%, rgba(2, 10, 28, 0.43) 100%) !important;
+    opacity: 1 !important;
+}

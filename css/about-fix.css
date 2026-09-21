@@ -1,0 +1,512 @@
+/* Garisdev About page final override. Loaded after template CSS. */
+:root {
+    --gd-bg: #050913;
+    --gd-bg-soft: #07101f;
+    --gd-card: rgba(8, 15, 30, 0.92);
+    --gd-border: rgba(216, 168, 79, 0.24);
+    --gd-gold: #d8a84f;
+    --gd-gold-light: #f5d57a;
+    --gd-text: #ffffff;
+    --gd-muted: #aebbd1;
+}
+
+body {
+    background: var(--gd-bg) !important;
+}
+
+html body #main #wrapper .content.gd-about,
+html body #main #wrapper .content.gd-about .column-wrap,
+html body #main #wrapper .content.gd-about .column-wrap-container,
+html body #main #wrapper .content.gd-about section,
+html body #main #wrapper .content.gd-about .scroll_sec {
+    background: var(--gd-bg) !important;
+    color: var(--gd-text) !important;
+}
+
+html body #main #wrapper .content.gd-about #sec1,
+html body #main #wrapper .content.gd-about #sec2,
+html body #main #wrapper .content.gd-about #sec3,
+html body #main #wrapper .content.gd-about #sec4,
+html body #main #wrapper .content.gd-about #sec5 {
+    background:
+        radial-gradient(circle at 18% 12%, rgba(216, 168, 79, 0.11), transparent 28%),
+        radial-gradient(circle at 86% 34%, rgba(78, 216, 255, 0.08), transparent 30%),
+        linear-gradient(135deg, var(--gd-bg) 0%, var(--gd-bg-soft) 58%, var(--gd-bg) 100%) !important;
+    color: var(--gd-text) !important;
+}
+
+html body #main #wrapper .content.gd-about .column-wrap-container {
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+html body #main #wrapper .content.gd-about .column-wrap-container:before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background-image:
+        linear-gradient(rgba(216, 168, 79, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(216, 168, 79, 0.035) 1px, transparent 1px) !important;
+    background-size: 72px 72px !important;
+    opacity: 0.7 !important;
+}
+
+html body #main #wrapper .content.gd-about .column-wrap-container > * {
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+html body #main #wrapper .content.gd-about .section-title h3:before,
+html body #main #wrapper .content.gd-about .section-separator:before,
+html body #main #wrapper .content.gd-about .section-number span:before,
+html body #main #wrapper .content.gd-about .col-wc_dec {
+    background: rgba(216, 168, 79, 0.05) !important;
+}
+
+html body #main #wrapper .content.gd-about h1,
+html body #main #wrapper .content.gd-about h2,
+html body #main #wrapper .content.gd-about h3,
+html body #main #wrapper .content.gd-about h4,
+html body #main #wrapper .content.gd-about h5,
+html body #main #wrapper .content.gd-about h6 {
+    color: var(--gd-text) !important;
+    text-shadow: none !important;
+}
+
+html body #main #wrapper .content.gd-about p {
+    color: var(--gd-muted) !important;
+    text-shadow: none !important;
+}
+
+html body #main #wrapper .content.gd-about .section-title h3,
+html body #main #wrapper .content.gd-about .main-about h2 {
+    color: var(--gd-text) !important;
+}
+
+html body #main #wrapper .content.gd-about .section-title h3 span,
+html body #main #wrapper .content.gd-about .main-about h2 span,
+html body #main #wrapper .content.gd-about .process-details .pd-icon,
+html body #main #wrapper .content.gd-about .process-numder,
+html body #main #wrapper .content.gd-about .show-phdc,
+html body #main #wrapper .content.gd-about .team-info h4,
+html body #main #wrapper .content.gd-about .inline-facts .num,
+html body #main #wrapper .content.gd-about .testi-number,
+html body #main #wrapper .content.gd-about .percent {
+    color: var(--gd-gold-light) !important;
+}
+
+html body #main #wrapper .content.gd-about .section-title p,
+html body #main #wrapper .content.gd-about .main-about p,
+html body #main #wrapper .content.gd-about .process-details p,
+html body #main #wrapper .content.gd-about .team-info p,
+html body #main #wrapper .content.gd-about .testimonilas-text p,
+html body #main #wrapper .content.gd-about .swiper-slide-active .testi-item p,
+html body #main #wrapper .content.gd-about .inline-facts h6 {
+    color: var(--gd-muted) !important;
+}
+
+html body #main #wrapper .content.gd-about .main-about p {
+    line-height: 1.8 !important;
+    text-align: left !important;
+}
+
+html body #main #wrapper .content.gd-about .process-details,
+html body #main #wrapper .content.gd-about .team-box,
+html body #main #wrapper .content.gd-about .team-info,
+html body #main #wrapper .content.gd-about .skillbar-box,
+html body #main #wrapper .content.gd-about .testi-item,
+html body #main #wrapper .content.gd-about .testimonilas-text,
+html body #main #wrapper .content.gd-about .facts-container {
+    background: var(--gd-card) !important;
+    border: 1px solid var(--gd-border) !important;
+    color: var(--gd-text) !important;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.34), inset 0 0 28px rgba(78, 216, 255, 0.035) !important;
+}
+
+html body #main #wrapper .content.gd-about .dec-img,
+html body #main #wrapper .content.gd-about .gd-about-legal-img {
+    background: var(--gd-card) !important;
+    border: 1px solid rgba(216, 168, 79, 0.3) !important;
+    padding: 16px !important;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45) !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-about-legal-img img,
+html body #main #wrapper .content.gd-about .dec-img img {
+    background: #ffffff !important;
+    border-radius: 4px !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.32) !important;
+}
+
+html body #main #wrapper .content.gd-about .process-details {
+    min-height: 300px !important;
+}
+
+html body #main #wrapper .content.gd-about .proces-details-content {
+    background: rgba(5, 9, 19, 0.98) !important;
+    border: 1px solid rgba(216, 168, 79, 0.28) !important;
+}
+
+html body #main #wrapper .content.gd-about .proces-details-content p,
+html body #main #wrapper .content.gd-about .pdcw_list li {
+    color: #d8e2f0 !important;
+}
+
+html body #main #wrapper .content.gd-about .skillbar-bg {
+    background: rgba(255, 255, 255, 0.11) !important;
+}
+
+html body #main #wrapper .content.gd-about .custom-skillbar {
+    background: linear-gradient(90deg, var(--gd-gold), var(--gd-gold-light)) !important;
+}
+
+html body #main #wrapper .content.gd-about .chart {
+    background: var(--gd-card) !important;
+    border: 1px solid var(--gd-border) !important;
+}
+
+html body #main #wrapper .content.gd-about .section-separator {
+    background: rgba(216, 168, 79, 0.08) !important;
+}
+
+html body #main #wrapper .content.gd-about .section-separator span,
+html body #main #wrapper .content.gd-about .section-title:before,
+html body #main #wrapper .content.gd-about .main-about h2:before {
+    background: var(--gd-gold) !important;
+}
+
+html body #main #wrapper .content.gd-about .section-title:after {
+    background: rgba(216, 168, 79, 0.18) !important;
+}
+
+html body #main #wrapper .content.gd-about .section-number {
+    color: rgba(216, 168, 79, 0.14) !important;
+}
+
+html body #main #wrapper .content.gd-about .page-scroll-nav {
+    background: rgba(5, 9, 19, 0.96) !important;
+    border-top: 1px solid rgba(216, 168, 79, 0.18) !important;
+}
+
+html body #main #wrapper .content.gd-about .page-scroll-nav_wrap li a span {
+    color: var(--gd-muted) !important;
+}
+
+html body #main #wrapper .content.gd-about .page-scroll-nav_wrap li a.act-sec span,
+html body #main #wrapper .content.gd-about .page-scroll-nav_wrap li a:hover span {
+    color: var(--gd-text) !important;
+}
+
+html body #main #wrapper .content.gd-about .fixed-column-wrap,
+html body #main #wrapper .content.gd-about .fixed-column-wrap:before,
+html body #main #wrapper .content.gd-about .pr-bg {
+    background: var(--gd-bg) !important;
+}
+
+html body #main #wrapper .content.gd-about .fixed-column-wrap_title h2,
+html body #main #wrapper .content.gd-about .fixed-column-wrap_title p,
+html body #main #wrapper .content.gd-about .scroll-notifer {
+    color: var(--gd-text) !important;
+}
+
+html body #main #wrapper .content.gd-about .client-list {
+    background: var(--gd-card) !important;
+    border: 1px solid rgba(216, 168, 79, 0.18) !important;
+}
+
+html body #main #wrapper .content.gd-about .btn.color-bg,
+html body #main #wrapper .content.gd-about .fl-btn.color-bg,
+html body #main #wrapper .content.gd-about .btn.color-bg span,
+html body #main #wrapper .content.gd-about .fl-btn.color-bg span {
+    color: var(--gd-bg) !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-card {
+    background: rgba(8, 15, 30, 0.92) !important;
+    border: 1px solid rgba(216, 168, 79, 0.28) !important;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38) !important;
+    padding: 42px 40px !important;
+    min-height: 520px !important;
+    text-align: left !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-list {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: relative !important;
+    z-index: 2 !important;
+    text-align: left !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-list li {
+    position: relative !important;
+    padding-left: 28px !important;
+    margin-bottom: 19px !important;
+    text-align: left !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-list li:last-child {
+    margin-bottom: 0 !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-list li:before {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 9px !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 50% !important;
+    background: #d8a84f !important;
+    box-shadow: 0 0 14px rgba(216, 168, 79, 0.65) !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-list strong {
+    display: inline !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.2px !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-list span {
+    display: inline !important;
+    color: #aebbd1 !important;
+    font-size: 13px !important;
+    line-height: 1.75 !important;
+    font-family: 'Roboto', sans-serif !important;
+}
+html body #main #wrapper .content.gd-about .gd-suportif-images {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    height: 100% !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-photo {
+    width: 100% !important;
+    height: 155px !important;
+    background: rgba(8, 15, 30, 0.92) !important;
+    border: 5px solid #d8a84f !important;
+    border-radius: 20px 0 20px 0 !important;
+    overflow: hidden !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35) !important;
+    position: relative !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-photo:before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
+    background: linear-gradient(120deg, rgba(5, 9, 19, 0.12), rgba(216, 168, 79, 0.08)) !important;
+    pointer-events: none !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-photo img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+}
+
+/* Supaya tidak muncul kotak abu besar kalau image gagal load */
+html body #main #wrapper .content.gd-about .gd-suportif-photo img[src=""],
+html body #main #wrapper .content.gd-about .gd-suportif-photo img:not([src]) {
+    display: none !important;
+}
+.gd-about .gd-mission-list {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 0;
+    text-align: left;
+}
+
+.gd-about .gd-mission-list li {
+    position: relative;
+    padding-left: 22px;
+    margin-bottom: 14px;
+    color: #aebbd1;
+    font-size: 12px;
+    line-height: 1.8;
+    font-family: 'Roboto', sans-serif;
+}
+
+.gd-about .gd-mission-list li:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d8a84f;
+    box-shadow: 0 0 12px rgba(216, 168, 79, 0.45);
+}
+
+.gd-about .gd-mission-list strong {
+    color: #d8a84f;
+    font-weight: 700;
+}
+
+html body #main #wrapper .content.gd-about .process-details {
+        min-height: auto !important;
+        margin-bottom: 20px !important;
+    }
+@media only screen and (max-width: 768px) {
+    html body #main #wrapper .content.gd-about .skillbar-box {
+        padding: 24px 18px !important;
+    }
+
+    html body #main #wrapper .content.gd-about .section-title h3,
+    html body #main #wrapper .content.gd-about .main-about h2 {
+        font-size: 28px !important;
+        line-height: 1.3 !important;
+    }
+
+    
+
+    /* Vision & Mission card refinement */
+.gd-about .gd-vision-mission-wrap .gd-vm-card {
+    min-height: 430px;
+    height: 100vh;
+}
+
+
+
+/* ==================================================
+   GARISDEV SUPORTIF SECTION - FINAL FIX
+================================================== */
+
+html body #main #wrapper .content.gd-about .gd-suportif-section {
+    background: #050913 !important;
+    padding-bottom: 120px !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-section .section-title h3 span {
+    color: #d8a84f !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-row {
+    display: flex !important;
+    align-items: center !important;
+    margin-top: 35px !important;
+}
+
+
+
+html body #main #wrapper .content.gd-about .gd-suportif-card:before {
+    content: "";
+    position: absolute;
+    top: -90px;
+    left: -90px;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: rgba(216, 168, 79, 0.09);
+    pointer-events: none;
+}
+
+html body #main #wrapper .content.gd-about .gd-suportif-card:after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    bottom: -90px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(83, 99, 255, 0.08);
+    pointer-events: none;
+}
+
+
+
+
+
+
+
+/* Responsive */
+@media only screen and (max-width: 992px) {
+    html body #main #wrapper .content.gd-about .gd-suportif-row {
+        display: block !important;
+    }
+
+    html body #main #wrapper .content.gd-about .gd-suportif-card {
+        min-height: auto !important;
+        margin-bottom: 28px !important;
+    }
+
+    html body #main #wrapper .content.gd-about .gd-suportif-photo {
+        height: 180px !important;
+    }
+}
+
+@media only screen and (max-width: 576px) {
+    html body #main #wrapper .content.gd-about .gd-suportif-card {
+        padding: 30px 24px !important;
+    }
+
+    html body #main #wrapper .content.gd-about .gd-suportif-list strong,
+    html body #main #wrapper .content.gd-about .gd-suportif-list span {
+        font-size: 12px !important;
+    }
+
+    html body #main #wrapper .content.gd-about .gd-suportif-photo {
+        height: 150px !important;
+    }
+}
+
+/* ==================================================
+   VISION & MISSION SAME HEIGHT FIX
+================================================== */
+
+html body #main #wrapper .content.gd-about .gd-vision-mission-wrap .row {
+    display: flex !important;
+    align-items: stretch !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-vision-mission-wrap .col-sm-6 {
+    display: flex !important;
+}
+
+html body #main #wrapper .content.gd-about .gd-vision-mission-wrap .gd-vm-card {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 520px !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* Biar isi card tetap rapi */
+html body #main #wrapper .content.gd-about .gd-vision-mission-wrap .gd-mission-list {
+    flex: 1 !important;
+}
+
+/* Biar mission card tidak terlalu mepet bawah */
+html body #main #wrapper .content.gd-about #sec2 {
+    padding-bottom: 130px !important;
+}
+
+/* Mobile tetap normal, jangan dipaksa sejajar */
+@media only screen and (max-width: 768px) {
+    html body #main #wrapper .content.gd-about .gd-vision-mission-wrap .row {
+        display: block !important;
+    }
+
+    html body #main #wrapper .content.gd-about .gd-vision-mission-wrap .col-sm-6 {
+        display: block !important;
+    }
+
+    html body #main #wrapper .content.gd-about .gd-vision-mission-wrap .gd-vm-card {
+        min-height: auto !important;
+        height: auto !important;
+        margin-bottom: 24px !important;
+    }
+}
+}

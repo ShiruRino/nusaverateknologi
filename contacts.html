@@ -1,0 +1,216 @@
+<!DOCTYPE HTML>
+<html lang="en">
+   <head>
+      <!--=============== basic  ===============-->
+      <meta charset="UTF-8">
+      <title>Contact Nusavera - Start a Project</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+      <meta name="robots" content="index, follow"/>
+      <meta name="keywords" content="contact Nusavera, software development, project inquiry"/>
+      <meta name="description" content="Contact Nusavera to discuss a website, mobile app, dashboard, custom system, marketplace, or API integration project."/>
+      <!--=============== css  ===============-->	
+      <link type="text/css" rel="stylesheet" href="css/plugins.css">
+      <link type="text/css" rel="stylesheet" href="css/style.css">
+      <link type="text/css" rel="stylesheet" href="css/color.css">
+      <!--=============== favicons ===============-->
+        <link rel="icon" href="images/nusavera-icon-v6.png" type="image/png">
+        <link rel="icon" href="images/nusavera-icon-32.png" type="image/png" sizes="32x32">
+        <link rel="icon" href="images/nusavera-icon-16.png" type="image/png" sizes="16x16">
+        <link rel="apple-touch-icon" href="images/nusavera-icon-180.png" sizes="180x180">
+        <link rel="shortcut icon" href="images/nusavera-favicon.ico">
+            <link type="text/css" rel="stylesheet" href="css/nusavera-header.css">
+        <style>
+          /* Dark theme untuk map Leaflet */
+          #map-single,
+          #map-single .leaflet-container {
+            background: #050b17;
+          }
+        
+          #map-single .leaflet-tile-pane {
+                filter:
+                    invert(0.88)
+                    hue-rotate(180deg)
+                    brightness(0.82)
+                    contrast(0.95)
+                    saturate(0.65);
+            }
+        
+          #map-single .leaflet-control-zoom a {
+            background: rgba(5, 11, 23, 0.9);
+            color: #ffffff;
+            border: 1px solid rgba(45, 212, 191, 0.35);
+          }
+        
+          #map-single .leaflet-control-zoom a:hover {
+            background: rgba(15, 23, 42, 0.95);
+          }
+        
+          #map-single .leaflet-control-attribution {
+            background: rgba(5, 11, 23, 0.75);
+            color: #cbd5e1;
+          }
+        
+          #map-single .leaflet-control-attribution a {
+            color: #2dd4bf;
+          }
+        </style>
+    </head>
+   <body>
+      <!-- loader   -->
+      <div class="loader">
+         <div class="loading-text-container "><span class="loading-text">Load<strong>ing</strong></span> <span class="loader_count">0</span></div>
+         <div class="loader-anim"></div>
+         <div class="loader-anim2 color-bg"></div>
+      </div>
+      <!-- loader  end-->
+      <!-- main start  -->
+      <div id="main">
+         <!-- header--> 
+         <header class="main-header">
+            <!-- logo  -->
+            <a href="index.html" class="logo-holder gd-logo-holder"><img src="images/nusavera-header-v9.png" alt="Nusavera Teknologi"></a>
+            <!-- logo end -->
+            <!-- nav-button-wrap-->
+            <div class="nav-button but-hol">
+               <span  class="ncs"></span>
+               <span class="nos"></span>
+               <span class="nbs"></span>
+               <div class="menu-button-text">Menu</div>
+            </div>
+            <!-- nav-button-wrap end--> 
+            <!-- header-contacts--> 
+            <div class="header-contacts">
+               <ul>
+                  <li><span>01. Write </span> <a href="mailto:nusaveratech@gmail.com">nusaveratech@gmail.com</a></li>
+               </ul>
+               <a href="contacts.html" class="contacts-btn">Contact</a>
+            </div>
+            <!-- header-contacts end--> 
+         </header>
+         <!-- header end--> 
+         <!-- left-header-->      
+         <aside class="left-header">
+            <span class="lh_dec color-bg"></span>
+            <div class="left-header_social">
+               <ul >
+                  <li><a href="#" target="_blank"><i class="fab fa-linkedin-in"></i></a></li>
+                  <li><a href="#" target="_blank"><i class="fab fa-instagram"></i></a></li>
+                  <li><a href="#" target="_blank"><i class="fab fa-github"></i></a></li>
+                  <li><a href="#" target="_blank"><i class="fab fa-whatsapp"></i></a></li>
+               </ul>
+            </div>
+         </aside>
+         <!-- left-header end--> 
+         <!-- share button--> 
+         <div class="share-btn showshare color-bg"><span>Share <i class="fal fa-plus"></i></span></div>
+         <!-- share button end--> 
+         <!-- right header--> 
+         <div class="hc_dec_color">
+            <div class="page-subtitle"><span></span></div>
+         </div>
+         <!-- right header end--> 
+         <!-- wrapper  -->	
+         <div id="wrapper">
+            <!-- navigation menu-->	
+            <div class="nav-holder">
+               <div class="nav-holder-wrap but-hol">
+                  <div class="nav-container fl-wrap">
+                     <!-- nav -->
+                     <nav class="nav-inner" id="menu">
+                        <ul>
+                           <li><a href="index.html">BERANDA</a></li>
+                           <li><a href="about.html">TENTANG KAMI</a></li>
+                           <!-- <li><a href="portfolio.html">PORTOFOLIO</a></li> -->
+                           <!-- <li><a href="blog.html">BERITA</a></li> -->
+                           <li><a href="contacts.html" class="act-link">KONTAK</a></li>
+                        </ul>
+                     </nav>
+                     <!-- nav end-->
+                  </div>
+                  <div class="nav-footer"><span>&#169; Nusavera 2026 / All rights reserved. </span></div>
+                  <div class="nav-holder-wrap_line"></div>
+                  <div class="nav-holder-wrap_dec"></div>
+               </div>
+            </div>
+            <div class="nav-overlay"></div>
+            <!-- navigation menu end  -->	
+            <div class="content full-height no-mob-hidden2 gd-contact" data-pagetitle="Contact">
+               <div class="content-inner">
+                  <div class="content-front">
+                     <div class="cf-inner">
+                        <div class="contact-details-title fl-wrap">
+                           <h2>Contact Nusavera</h2>
+                        </div>
+                        <div class="contact-details fl-wrap">
+                           <ul>
+                              <li><span>01. Mail :</span><a href="mailto:nusaveratech@gmail.com">nusaveratech@gmail.com</a></li>
+                              <li><span>02. Studio :</span><a href="https://maps.app.goo.gl/c6nTBqaqK3DY4ss28" target="_blank">Jalan Raya Mabes Hankam Nomor 26, RT 002, RW 003, BAMBU APUS, CIPAYUNG, KOTA ADM. JAKARTA TIMUR, DKI JAKARTA 13890</a></li>
+                              <li><span>03. Focus :</span><span>Web, mobile, dashboard, API, and secure systems</span></li>
+                           </ul>
+                        </div>
+                        <a href="#" class="btn fl-btn color-bg show_contact-form"><span>Start a Project</span></a> 
+                        <div class="aside-show_cf show_contact-form"><i class="fal fa-envelope"></i></div>
+                     </div>
+                  </div>
+                  <div class="content-back">
+                     <div class="hidden-contact_form-wrap_inner">
+                        <div class="close-contact_form cnt-anim"><i class="fal fa-times"></i></div>
+                        <div class="contact-details-title fl-wrap">
+                           <h2>Project Inquiry</h2>
+                        </div>
+                        <div id="contact-form" class="fl-wrap">
+                           <div id="message"></div>
+                           <form class="custom-form" action="mailto:nusaveratech@gmail.com" method="post" enctype="text/plain" name="nusavera-project-form">
+                              <fieldset>
+                                 <div class="row">
+                                    <div class="col-sm-6">
+                                       <input type="text" name="name" id="name" placeholder="Your Name *" value=""/>
+                                    </div>
+                                    <div class="col-sm-6">
+                                       <input type="email"  name="email" id="email" placeholder="Email Address *" value=""/>
+                                    </div>
+                                 </div>
+                                 <textarea name="comments"  id="comments" cols="40" rows="3" placeholder="Tell us about your project:" class="cnt-anim"></textarea>
+                                 <button class="btn fl-btn color-bg" id="submit" type="submit"><span>Send via Email</span> </button>
+                                 <a href="https://wa.me/6282130366262" class="btn fl-btn gd-secondary-btn" target="_blank"><span>Chat on WhatsApp</span></a>
+                                 <p class="gd-contact-note">Static version: this form opens your email client. No PHP backend or database is required.</p>
+                              </fieldset>
+                           </form>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+               <div class="map-container">
+                  <div id="map-single" class="map" data-latlog="[-6.3097693680230815, 106.89909379934392]" data-popuptext="Nusavera - Indonesia remote studio."></div>
+               </div>
+               <div class="main_social">
+                  <span class="main-social-title">Find us:</span>
+                  <ul>
+                     <li><a href="#" target="_blank"><i class="fab fa-linkedin-in"></i></a></li>
+                     <li><a href="#" target="_blank"><i class="fab fa-instagram"></i></a></li>
+                     <li><a href="#" target="_blank"><i class="fab fa-github"></i></a></li>
+                     <li><a href="https://wa.me/6282130366262" target="_blank"><i class="fab fa-whatsapp"></i></a></li>
+                  </ul>
+               </div>
+            </div>
+            <!-- share-wrapper-->
+            <div class="share-wrapper">
+               <div class="close-share-btn"><i class="fal fa-long-arrow-left"></i></div>
+               <div class="share-container fl-wrap  isShare"></div>
+            </div>
+            <!-- share-wrapper  end -->						
+         </div>
+         <!-- wrapper end -->
+         <!-- cursor-->
+         <div class="element">
+            <div class="element-item"></div>
+         </div>
+         <!-- cursor end-->
+      </div>
+      <!-- Main end -->
+      <!--=============== scripts  ===============-->
+      <script   src="js/jquery.min.js"></script>
+      <script   src="js/plugins.js"></script>
+      <script   src="js/scripts.js?v=3"></script>
+   </body>
+</html>

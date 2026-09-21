@@ -1,0 +1,55 @@
+/* Nusavera v6 — header branding. Keep the supplied PNG unmodified. */
+/* The dark wordmark needs a light reading surface; this is a header treatment,
+   not a white background embedded in the logo. */
+.main-header {
+    background: #070b14 !important;
+}
+.logo-holder.gd-logo-holder {
+    top: 2px !important;
+    left: 95px !important;
+    width: 300px !important;
+    height: 76px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+}
+.logo-holder.gd-logo-holder img {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 76px !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+    transform: none !important;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.28)) !important;
+    opacity: 1 !important;
+}
+@media only screen and (max-width: 1064px) {
+    .main-header {
+        background: #070b14 !important;
+    }
+    .logo-holder.gd-logo-holder {
+        left: 22px !important;
+        width: 260px !important;
+    }
+}
+@media only screen and (max-width: 600px) {
+    .main-header {
+        background: #070b14 !important;
+    }
+    .logo-holder.gd-logo-holder {
+        top: 8px !important;
+        left: 16px !important;
+        width: min(190px, calc(100vw - 110px)) !important;
+        height: 64px !important;
+    }
+    .logo-holder.gd-logo-holder img { max-height: 64px !important; }
+}
