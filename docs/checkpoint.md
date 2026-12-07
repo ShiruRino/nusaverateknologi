@@ -1,22 +1,18 @@
-# Checkpoint — 2026-12-04
+# Checkpoint — 2026-12-07
 
-Current: **NSV-01 foundation implementation complete** (baseline commit and push still pending explicit user approval). NSV-00 legacy audit and final ERD/content schema remain open before CMS feature implementation.
+Current: **NSV-02D (Animation Parity Audit & Polish) complete** on `feat/cms-development`. Audited all public animations against `legacy/js/scripts.js` and `legacy/css/style.css`, added the initial `PublicLoader` (`firstLoad()` counter + dual dark/teal curtain), upgraded the Navigation Drawer to a 3-stage `Expo.easeInOut` open/close choreography, aligned Home Hero horizontal parallax/counter/ring/dot animations, scroll-reveal timing, smooth scrolling, cursor lerp/bloom, button hover delays, Contact 3D flip focus timing, and mobile About filter drawer transitions, verified live in headless Edge CDP (`prefers-reduced-motion: no-preference` and `reduce`), `npm run build`, and `composer ci:check`.
 
-- [x] Scope and major architecture decisions agreed: Laravel + Inertia + React.
-- [x] Environment PHP 8.4, Composer, Node, local MySQL 8.0.30 verified; `nusavera_cms` created locally.
-- [x] Feature branch `feat/cms-development` checked; legacy baseline `95bc157` preserved under `legacy/` during starter integration.
-- [x] Applied project documentation, `.ai/guidelines/nusavera.md`, `AGENTS.md`, and 8 project skills (including `karpathy-guidelines`).
-- [x] Installed locked Composer and npm dependencies (Laravel 13.45.0, Fortify 1.44.0, React 19, Inertia 3, TypeScript, Tailwind CSS 4, Boost 2.11.1).
-- [x] Verified Laravel Boost MCP via AGY in Zed ACP (`application-info` resource, `get-absolute-url`, `database-connections`).
-- [x] Configured local `.env`, `APP_KEY`, and Laravel-to-local-MySQL (`nusavera_cms`) connection.
-- [x] Ran initial migrations (5 migrations, 10 tables); created first local admin via interactive `AdminSeeder`; removed demo account seeding from `DatabaseSeeder`.
-- [x] Disabled public registration on backend and frontend; verified manual admin login.
-- [x] Verified isolated automated tests on SQLite in-memory: `RegistrationTest` (2 passed, 4 assertions) and full suite (42 passed, 147 assertions).
-- [x] Verified production frontend build and `composer ci:check` (Oxfmt 78 files, Oxlint 63 files, TypeScript, Laravel Pint 56 files, PHPStan/Larastan 40 files; `legacy/` excluded).
-- [ ] Baseline commit and push on `feat/cms-development` (pending explicit user approval).
-- [ ] Finalize ERD, data model, and CMS content schema (with `legacy/` content/asset audit) before feature implementation.
-- [ ] Disable self-service account deletion in NSV-03.
+- [x] Scope and major architecture decisions agreed: Laravel + Inertia + React Structured Section Builder CMS.
+- [x] Environment PHP 8.4, Composer, Node, local MySQL 8.0.30 (`nusavera_cms`), and SQLite in-memory tests verified.
+- [x] NSV-01 foundation complete and committed as baseline `2c8e8a3` on `feat/cms-development` (5 initial migrations / 10 tables, interactive `AdminSeeder`, public registration disabled, manual admin login, 42 tests / 147 assertions, production build, `composer ci:check`, 8 skills, live Laravel Boost MCP).
+- [x] **NSV-00A / NSV-00B / NSV-00C**: Legacy audit, 5-table hybrid ERD (`docs/database.md`), and Section Builder schema (`docs/content-schema.md`) finalized and approved.
+- [x] **NSV-02A**: Isolated public stylesheet (`resources/css/public.css`), copied verified assets & replaced `skillicons.dev` with local SVGs (`public/images/public/`), implemented `PublicLayout`, accessible navigation drawer, safe HTML/URL sanitization helpers, TypeScript CMS contracts (`resources/js/types/cms.ts`), and static fixtures (`resources/js/data/public-fixtures.ts`).
+- [x] **NSV-02B**: Implemented `PublicPageController` routes (`/`, `/about`, `/contact`), all 14 structured section components & `SectionRenderer`, Home Hero carousel, About sticky scroll-spy/progress ring, Contact flip card & Leaflet dark map (`leaflet`), and `PublicPagesTest` (53 tests / 185 assertions).
+- [x] **NSV-02C**: Fixed About Hero `<=1500px` full-width layout & `SCROLL DOWN` overlap, custom cursor initial visibility/touch/reduced-motion/SVG hover tracking, navigation drawer link stacking & header/rail z-index isolation, symmetrical hamburger-to-`X` icon, and Contact page Leaflet right-center zoom controls, marker pan, card height, and envelope icon alignment (verified in headless Edge at `1920x1080`, `1440x900`, and `390x844`).
+- [x] **NSV-02D**: Replicated legacy `firstLoad()` initial loader (`0 -> 99` + dual dark/teal upward curtains), 3-stage `Expo.easeInOut` Navigation Drawer open/close choreography, horizontal parallax Home Hero slider with vertical counter & dual-ring progress bar, double-`rAF` above-the-fold scroll reveal synced to loader completion, `rAF` `Power2` smooth scroll/back-to-top, delta-time normalized `0.15` cursor lerp + `1000ms` hover bloom, `.page-subtitle` entrance, button hover delays, delayed Contact flip focus, and smooth mobile About filter drawer (`prefers-reduced-motion` compliant; verified live via headless Edge CDP).
+- [ ] **NSV-03**: Admin foundation, custom Tailwind/shadcn layout, and auth hardening (disable self-service account deletion).
+- [ ] **NSV-04 & NSV-05**: Migrations/seeders, Media Library, Section Builder, preview/publish workflow, Global Settings, and Contact Inbox.
 
-Next: Obtain explicit approval for the NSV-01 baseline commit/push on `feat/cms-development`, then **finalisasi ERD, data model, dan content schema CMS** (alongside the `legacy/` audit) before starting feature implementation.
+Next: **User final visual & animation sign-off & commit review, then NSV-03 — Admin Foundation & Auth Hardening**.
 
-Pending / unverified notes: runtime verification of global plugins is not a foundation blocker; self-service account deletion remains to be disabled in NSV-03; production email delivery and cPanel deployment compatibility are not yet verified; ERD and CMS content schema are not yet final.
+Pending / unverified notes: runtime verification of global plugins is non-blocking; physical touchscreen/iOS/Android mobile browser testing was not performed (verified via headless Edge device emulation); on Windows machines with OS "Animation effects" disabled (`prefers-reduced-motion: reduce`), React intentionally skips/reduces motion for accessibility whereas legacy ignored it for loader/drawer/cursor; admin login/dashboard were not manually re-tested after NSV-02C/NSV-02D CSS/layout edits (scoped strictly to `.nv-public`); self-service account deletion remains to be disabled in NSV-03; production email delivery and cPanel deployment/storage symlink compatibility remain unverified; unverified legacy placeholder assets (`legalitas-nusavera.png`, `team/1..3.png`) and contact data are retained for local dev only and marked for replacement before production launch.

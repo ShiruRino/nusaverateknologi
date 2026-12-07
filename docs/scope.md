@@ -2,21 +2,22 @@
 
 ## Approved direction
 
-Structured CMS, three fixed public pages, limited ordering and visibility of supported sections. Keep public design with minor improvements. Custom admin built with Tailwind and shadcn/ui. One admin role, initial account provisioned by developer; no public registration. One draft and one published version per page; authenticated preview; explicit publish. Contact inquiries stored in DB only. Basic metadata foundations; advanced SEO and sitemap implementation deferred. No SSR initially.
+Structured Section Builder CMS (not a full visual website builder) for three fixed public pages (`home`, `about`, `contact`) and fixed public navigation (`/`, `/about`, `/contact`). Keep legacy public design with approved refinements. Custom admin built with Tailwind CSS and shadcn/ui. One admin role, developer-provisioned locally; no public registration. Hybrid snapshot workflow: one `draft` and one `published` snapshot per document, authenticated private preview, explicit publish, and discard draft. Contact inquiries stored in DB only. Basic SEO metadata per page; advanced SEO/sitemap deferred. No SSR initially.
 
-| Module  | Content                                                                                                                 |
-| ------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Home    | Hero, services, work process, technologies, portfolio showcase, flagship products, advantages, CTA                      |
-| About   | Hero, introduction, legal image, vision/mission, SUPORTIF values                                                        |
-| Contact | Contact details, location link, social links and inquiry form                                                           |
-| Admin   | Login/logout, dashboard, content editing, section ordering/visibility, media, inquiry inbox, site settings, own account |
+| Module          | Approved Scope                                                                                                                                                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home            | Dynamic `hero_carousel` (essential, protected), `services`, `work_process`, `tech_stack`, unified `portfolio_products` (optional thumbnail/URL), `clients` (hidden by default), `advantages`, `cta`, plus general reusable sections (`studio_intro`, `vision_mission`, `company_values`, `text_image`). |
+| About           | `about_hero` (essential, protected), `studio_intro`, `vision_mission`, `company_values`, plus general reusable sections (`services`, `work_process`, `tech_stack`, `portfolio_products`, `clients`, `advantages`, `cta`, `text_image`).                                                                 |
+| Contact         | Core `contact` card & interactive map (essential, protected; inquiry form with `name`, `email`, `message`), plus optional `cta` and `text_image`.                                                                                                                                                       |
+| Global Settings | Editable `site_settings` document (`branding`, `contact`, `map`, `social_links`) with draft/preview/publish and fixed navigation routes.                                                                                                                                                                |
+| Admin           | Login/logout, dashboard, Section Builder page editor (add, delete, reorder, show/hide, layout variants, repeatable item CRUD/order/visibility), centralized Media Library, inquiry inbox (`new`, `read`, `contacted`, `archived`), global settings, own account.                                        |
 
-Repeated items support create/edit/delete/reorder/visibility within the page draft. Section controls limited to known types, essential sections protected. Media upload and alt text; deletion blocked while referenced. Inquiry statuses proposed: new, read, contacted, archived. Confirm actual legacy content during audit.
+Legacy content serves as initial development data; unverified placeholders (contact info, coordinates, legal/team images) are explicitly flagged for replacement prior to launch. Full section & field rules live in [content-schema.md](content-schema.md).
 
 ## Excluded
 
-Blog, separate portfolio page, arbitrary page/section builder, complex roles, public registration, SMTP notifications, CRM, visitor analytics, advanced SEO, full revision history, multilingual support, REST API unless separately approved. Existing starter authentication extras (2FA, passkeys, reset, verification, account deletion) require explicit scope review; do not accidentally expose registration or self-deletion. No production operations in current phase.
+Arbitrary visual page builder, dynamic page creation, custom HTML/CSS/JS injection, blog, separate portfolio page, multi-role RBAC, public registration, self-service account deletion (to be disabled in NSV-03), SMTP email notifications, CRM, visitor analytics, advanced SEO, revision history, multilingual support, standalone REST API.
 
 ## Acceptance
 
-Three responsive pages preserve branding; data flows through Laravel/Inertia; admin auth enforced server-side; saved draft invisible publicly, preview accurate, publish updates without rebuilding; media integrity and contact persistence verified; tests/build pass or limitations documented; cPanel compatibility and staging/rollback validated before release.
+Three responsive public pages preserve Nusavera branding; data flows from `published` snapshots via Laravel/Inertia; admin auth enforced server-side; drafts invisible publicly; page preview pairs draft page with published global settings; global settings have separate preview; publish and draft saves execute atomically; unpublished media protected; contact inquiries persisted securely; tests, lint, type-check, and build pass; cPanel compatibility and staging/rollback validated before release.

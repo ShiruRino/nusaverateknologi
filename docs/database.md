@@ -1,21 +1,151 @@
-# Database — design and guided learning
+# Database — Final ERD & Architecture
 
-Local MySQL 8.0.30 (`nusavera_cms`): `.env` configuration, Laravel-to-MySQL connection, initial 5 migrations (10 tables), interactive `AdminSeeder` provisioning, demo seeder removal from `DatabaseSeeder`, and manual admin login are complete. Automated tests run against isolated SQLite in-memory (`phpunit.xml`), never `nusavera_cms`. Production database remains separate and out of scope until explicit approval.
+Local MySQL 8.0.30 (`nusavera_cms`) serves development; automated tests run against isolated SQLite in-memory (`phpunit.xml`, `foreign_key_constraints = true`). Five CMS tables extend the existing starter auth schema (`users` and `sessions` reused; no separate admin/role tables).
 
-## Learning & foundation status
+## Entity Relationship Diagram
 
-1. `.env`, host/port/name/user, `APP_KEY`, and local MySQL connection verified.
-2. Initial 5 default migrations inspected and applied (`users`, `cache`, `jobs`, `passkeys`, `two_factor` columns — 10 tables total).
-3. Interactive `AdminSeeder` implemented and verified for local admin provisioning; `DatabaseSeeder` no longer seeds demo accounts.
-4. Fortify session auth verified via manual admin login; public registration disabled on backend and frontend. Self-service account deletion remains to be disabled in NSV-03.
+```mermaid
+erDiagram
+    users ||--o{ content_snapshots : "updated_by (nullable)"
+    content_documents ||--o{ content_snapshots : "has up to 2 (draft/published)"
+    content_snapshots ||--o{ content_snapshot_media : "references"
+    media ||--o{ content_snapshot_media : "referenced by"
 
-Respect the learning boundary for new schema work: explain commands and expected results before database writes, and never run destructive resets (`migrate:fresh`, `db:wipe`) or target central/production databases without explicit approval.
+    users {
+        bigint id PK
+        string name
+        string email UK
+        timestamp email_verified_at
+        string password
+        timestamp created_at
+        timestamp updated_at
+    }
 
-## Conceptual entities (not final ERD)
+    content_documents {
+        bigint id PK
+        string key UK
+        string type
+        timestamp created_at
+        timestamp updated_at
+    }
 
-- `users`, `sessions`: starter auth schema, inspect actual migrations first.
-- `pages`, `page_sections`, `page_publications`: fixed Home/About/Contact, section ordering, visibility, published snapshot.
-- Draft structured content: `hero_slides`, `services`, `work_processes`, `technologies`, `products`, `portfolios`, `company_profiles`, `company_values`, `company_advantages`.
-- `media`, `contact_inquiries`, `site_settings`.
+    content_snapshots {
+        bigint id PK
+        bigint document_id FK
+        string state
+        json content
+        bigint updated_by FK
+        timestamp published_at
+        timestamp created_at
+        timestamp updated_at
+    }
 
-Proposed hybrid page snapshot design: editable draft tables, one published snapshot per page, atomic publish transaction; discard reconstructs draft; referenced media protected; global settings need consistent publishing semantics. **Next step before CMS feature implementation:** finalize the ERD, data model, and CMS content schema (including fields, indexes, relationships, constraints, and media references) after completing the `legacy/` audit. No final CMS schema or migration code yet.
+    media {
+        bigint id PK
+        string disk
+        string path
+        string original_name
+        string mime_type
+        bigint size
+        string alt_text
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    content_snapshot_media {
+        bigint snapshot_id PK,FK
+        bigint media_id PK,FK
+    }
+
+    contact_inquiries {
+        bigint id PK
+        string name
+        string email
+        text message
+        string status
+        timestamp created_at
+        timestamp updated_at
+    }
+```
+
+## Cardinality
+
+- `content_documents` -> `content_snapshots`: **1 to 0..2** (at most one `draft` and one `published` snapshot per document, enforced by `UNIQUE(document_id, state)`).
+- `users` -> `content_snapshots`: **1 to 0..N** (nullable `updated_by` tracks last admin editor).
+- `content_snapshots` <-> `media`: **M to N** via `content_snapshot_media` (`PK(snapshot_id, media_id)`).
+- `contact_inquiries`: standalone table (**0** foreign keys).
+
+## Data Dictionary & Constraints
+
+### 1. `content_documents`
+
+Fixed registry of CMS-managed documents; no dynamic document creation by users.
+
+| Column       | Type              | Null | Default | Constraints / Notes                                               |
+| ------------ | ----------------- | ---- | ------- | ----------------------------------------------------------------- |
+| `id`         | `BIGINT UNSIGNED` | No   | Auto    | Primary key                                                       |
+| `key`        | `VARCHAR(50)`     | No   | —       | `UNIQUE`; fixed keys: `home`, `about`, `contact`, `site_settings` |
+| `type`       | `VARCHAR(30)`     | No   | —       | Indexed; allowed values: `page`, `global_settings`                |
+| `created_at` | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                                |
+| `updated_at` | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                                |
+
+### 2. `content_snapshots`
+
+Stores isolated `draft` and `published` JSON payloads per document.
+
+| Column         | Type              | Null | Default | Constraints / Notes                                                   |
+| -------------- | ----------------- | ---- | ------- | --------------------------------------------------------------------- |
+| `id`           | `BIGINT UNSIGNED` | No   | Auto    | Primary key                                                           |
+| `document_id`  | `BIGINT UNSIGNED` | No   | —       | `FK -> content_documents(id)` `ON DELETE RESTRICT`                    |
+| `state`        | `VARCHAR(20)`     | No   | —       | Allowed values: `draft`, `published`; `UNIQUE(document_id, state)`    |
+| `content`      | `JSON`            | No   | —       | Structured JSON envelope (see [content-schema.md](content-schema.md)) |
+| `updated_by`   | `BIGINT UNSIGNED` | Yes  | `NULL`  | `FK -> users(id)` `ON DELETE SET NULL`                                |
+| `published_at` | `TIMESTAMP`       | Yes  | `NULL`  | Set on publish; `NULL` on draft snapshots                             |
+| `created_at`   | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                                    |
+| `updated_at`   | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                                    |
+
+### 3. `media`
+
+Centralized immutable media metadata. Replacing an asset creates a new `media` row rather than overwriting files in place.
+
+| Column          | Type              | Null | Default | Constraints / Notes                                                            |
+| --------------- | ----------------- | ---- | ------- | ------------------------------------------------------------------------------ |
+| `id`            | `BIGINT UNSIGNED` | No   | Auto    | Primary key                                                                    |
+| `disk`          | `VARCHAR(30)`     | No   | —       | Storage disk name; `UNIQUE(disk, path)`                                        |
+| `path`          | `VARCHAR(255)`    | No   | —       | Relative path on disk; `UNIQUE(disk, path)`                                    |
+| `original_name` | `VARCHAR(255)`    | No   | —       | Original uploaded filename (sanitized)                                         |
+| `mime_type`     | `VARCHAR(100)`    | No   | —       | Validated MIME type (`image/png`, `image/jpeg`, `image/webp`, `image/svg+xml`) |
+| `size`          | `BIGINT UNSIGNED` | No   | —       | File size in bytes                                                             |
+| `alt_text`      | `VARCHAR(255)`    | No   | —       | Default library alt text (per-usage alt override lives in snapshot JSON)       |
+| `created_at`    | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                                             |
+| `updated_at`    | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                                             |
+
+### 4. `content_snapshot_media`
+
+Referential integrity pivot tracking every `media_id` referenced inside a snapshot's JSON payload.
+
+| Column        | Type              | Null | Default | Constraints / Notes                                                            |
+| ------------- | ----------------- | ---- | ------- | ------------------------------------------------------------------------------ |
+| `snapshot_id` | `BIGINT UNSIGNED` | No   | —       | `PK(snapshot_id, media_id)`, `FK -> content_snapshots(id)` `ON DELETE CASCADE` |
+| `media_id`    | `BIGINT UNSIGNED` | No   | —       | `PK(snapshot_id, media_id)`, `FK -> media(id)` `ON DELETE RESTRICT`            |
+
+### 5. `contact_inquiries`
+
+Stores public project inquiry submissions (database-only; no SMTP requirement in v1).
+
+| Column       | Type              | Null | Default | Constraints / Notes                                             |
+| ------------ | ----------------- | ---- | ------- | --------------------------------------------------------------- |
+| `id`         | `BIGINT UNSIGNED` | No   | Auto    | Primary key                                                     |
+| `name`       | `VARCHAR(100)`    | No   | —       | Required sender name                                            |
+| `email`      | `VARCHAR(255)`    | No   | —       | Required valid email                                            |
+| `message`    | `TEXT`            | No   | —       | Required project inquiry message                                |
+| `status`     | `VARCHAR(20)`     | No   | `'new'` | Indexed; allowed values: `new`, `read`, `contacted`, `archived` |
+| `created_at` | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                              |
+| `updated_at` | `TIMESTAMP`       | Yes  | —       | Laravel timestamps                                              |
+
+## Transaction, Concurrency & Compatibility Rules
+
+1. **Atomic Save & Publish:** Draft saves, discard-draft resets, and publishes execute inside a database transaction (`DB::transaction`) acquiring a row lock (`lockForUpdate()`) on the target `content_documents` row and validating/locking referenced `media` rows before syncing `content_snapshot_media`.
+2. **Media Deletion Protection:** Before deleting a `media` record (and after removing any unreferenced file only after DB commit), the backend verifies no `content_snapshot_media` row references it; `ON DELETE RESTRICT` enforces integrity at the DB layer.
+3. **MySQL 8.0 & SQLite Testing Compatibility:** Avoid DB-specific enum DDL (`ENUM(...)` vs `VARCHAR` + application validation) and JSON functional virtual indexes; keep standard `json()`, `unsignedBigInteger` foreign keys, and composite primary keys compatible with both MySQL 8.0 and SQLite (`DB_FOREIGN_KEYS=true`).
+4. **Learning Boundary:** Migrations and seeders for these tables will be implemented only in authorized backend phases (NSV-04 / NSV-05) with guided explanation before database writes.
