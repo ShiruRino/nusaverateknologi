@@ -2,16 +2,16 @@
 @php
     $isPublicPage = str_starts_with($page['component'] ?? '', 'public/');
 @endphp
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'light') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         @unless ($isPublicPage)
-            {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+            {{-- Inline script to apply stored appearance or default light mode immediately --}}
             <script>
                 (function() {
-                    const appearance = '{{ $appearance ?? "system" }}';
+                    const appearance = '{{ $appearance ?? "light" }}';
 
                     if (appearance === 'system') {
                         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -33,11 +33,11 @@
                 }
             @else
                 html {
-                    background-color: oklch(1 0 0);
+                    background-color: #f4f6fa;
                 }
 
                 html.dark {
-                    background-color: oklch(0.145 0 0);
+                    background-color: #070b14;
                 }
             @endif
         </style>
