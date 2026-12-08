@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { logout } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
@@ -20,6 +21,7 @@ type Props = {
 
 export function UserMenuContent({ user }: Props) {
     const cleanup = useMobileNavigation();
+    const { t } = useAdminI18n();
 
     const handleLogout = () => {
         cleanup();
@@ -43,7 +45,7 @@ export function UserMenuContent({ user }: Props) {
                         onClick={cleanup}
                     >
                         <UserRoundCog className="mr-2 size-4" />
-                        Account Settings
+                        {t('nav.accountSettings')}
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -54,7 +56,7 @@ export function UserMenuContent({ user }: Props) {
                         onClick={cleanup}
                     >
                         <Shield className="mr-2 size-4" />
-                        Security
+                        {t('nav.security')}
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -65,7 +67,7 @@ export function UserMenuContent({ user }: Props) {
                         onClick={cleanup}
                     >
                         <Palette className="mr-2 size-4" />
-                        Appearance
+                        {t('nav.appearance')}
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -80,7 +82,7 @@ export function UserMenuContent({ user }: Props) {
                     data-test="logout-button"
                 >
                     <LogOut className="mr-2 size-4" />
-                    Log out
+                    {t('nav.logout')}
                 </Link>
             </DropdownMenuItem>
         </>

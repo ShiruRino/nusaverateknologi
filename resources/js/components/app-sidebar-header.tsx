@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { ChevronDown, Moon, Sun } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/admin/language-switcher';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useInitials } from '@/hooks/use-initials';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function AppSidebarHeader({
@@ -22,6 +24,7 @@ export function AppSidebarHeader({
 }) {
     const { auth } = usePage().props;
     const { resolvedAppearance, updateAppearance } = useAppearance();
+    const { t } = useAdminI18n();
     const getInitials = useInitials();
 
     const isDark = resolvedAppearance === 'dark';
@@ -30,12 +33,16 @@ export function AppSidebarHeader({
         updateAppearance(isDark ? 'light' : 'dark');
     };
 
+    const themeToggleLabel = isDark
+        ? t('common.switchToLight')
+        : t('common.switchToDark');
+
     return (
         <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/75 bg-card/85 px-4 backdrop-blur-md transition-[width,height] ease-linear md:px-6 dark:bg-card/80">
             <div className="flex min-w-0 items-center gap-2.5">
                 <SidebarTrigger
                     className="-ml-1 size-9 rounded-xl border border-border/70 bg-background/70 text-foreground hover:bg-muted"
-                    aria-label="Toggle navigation sidebar"
+                    aria-label={t('common.toggleSidebar')}
                 />
                 <Separator
                     orientation="vertical"
@@ -47,18 +54,16 @@ export function AppSidebarHeader({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+                <LanguageSwitcher />
+
                 <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     onClick={handleToggleTheme}
                     className="size-9 rounded-full border border-border/70 bg-background/80 text-foreground hover:bg-muted"
-                    aria-label={
-                        isDark ? 'Switch to light mode' : 'Switch to dark mode'
-                    }
-                    title={
-                        isDark ? 'Switch to light mode' : 'Switch to dark mode'
-                    }
+                    aria-label={themeToggleLabel}
+                    title={themeToggleLabel}
                     data-test="theme-toggle"
                 >
                     {isDark ? (

@@ -9,6 +9,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { cn } from '@/lib/utils';
 
 export interface AdminTableColumn {
@@ -36,22 +37,33 @@ interface AdminTableShellProps {
 }
 
 export function AdminTableShell({
-    searchPlaceholder = 'Search records...',
+    searchPlaceholder,
     countLabel,
     filterChips = [],
-    sortLabel = 'Sort: default',
+    sortLabel,
     toolbarAction,
     columns,
     selectable = true,
     hasRows = false,
     children,
     emptyIcon: EmptyIcon,
-    emptyTitle = 'No data connected yet',
-    emptyDescription = 'Records will appear here once backend integration is completed.',
+    emptyTitle,
+    emptyDescription,
     emptyBadge,
-    paginationLabel = '0 of 0',
+    paginationLabel,
     className,
 }: AdminTableShellProps) {
+    const { t } = useAdminI18n();
+
+    const resolvedSearchPlaceholder =
+        searchPlaceholder ?? t('table.searchDefault');
+    const resolvedSortLabel = sortLabel ?? t('table.sortDefault');
+    const resolvedEmptyTitle = emptyTitle ?? t('table.emptyTitleDefault');
+    const resolvedEmptyDescription =
+        emptyDescription ?? t('table.emptyDescDefault');
+    const resolvedPaginationLabel =
+        paginationLabel ?? t('table.paginationEmpty');
+
     return (
         <div
             className={cn(
@@ -70,8 +82,8 @@ export function AdminTableShell({
                         <input
                             type="search"
                             disabled
-                            placeholder={searchPlaceholder}
-                            aria-label={searchPlaceholder}
+                            placeholder={resolvedSearchPlaceholder}
+                            aria-label={resolvedSearchPlaceholder}
                             className="h-10 w-full cursor-not-allowed rounded-full border border-border/80 bg-background/80 pr-4 pl-10 text-sm text-foreground placeholder:text-muted-foreground/70 disabled:opacity-70"
                         />
                     </div>
@@ -89,7 +101,7 @@ export function AdminTableShell({
                         className="h-9 rounded-full border-border/80 bg-background/70 px-3.5 text-xs font-medium text-muted-foreground"
                     >
                         <SlidersHorizontal className="size-3.5" />
-                        {sortLabel}
+                        {resolvedSortLabel}
                     </Button>
                     {toolbarAction}
                 </div>
@@ -115,20 +127,20 @@ export function AdminTableShell({
                         ))
                     ) : (
                         <span className="text-xs text-muted-foreground">
-                            Filters ready for backend integration
+                            {t('table.filtersReady')}
                         </span>
                     )}
                 </div>
 
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span>{paginationLabel}</span>
+                    <span>{resolvedPaginationLabel}</span>
                     <div className="flex items-center gap-1">
                         <Button
                             type="button"
                             variant="ghost"
                             size="icon"
                             disabled
-                            aria-label="Previous page"
+                            aria-label={t('table.previousPage')}
                             className="size-7 rounded-full"
                         >
                             <ChevronLeft className="size-3.5" />
@@ -138,7 +150,7 @@ export function AdminTableShell({
                             variant="ghost"
                             size="icon"
                             disabled
-                            aria-label="Next page"
+                            aria-label={t('table.nextPage')}
                             className="size-7 rounded-full"
                         >
                             <ChevronRight className="size-3.5" />
@@ -156,7 +168,7 @@ export function AdminTableShell({
                                 <th className="w-12 px-4 py-3.5 sm:px-5">
                                     <Checkbox
                                         disabled
-                                        aria-label="Select all rows"
+                                        aria-label={t('table.selectAllRows')}
                                     />
                                 </th>
                             ) : null}
@@ -200,10 +212,10 @@ export function AdminTableShell({
                                         ) : null}
                                         <div className="space-y-1">
                                             <h3 className="text-base font-semibold text-foreground">
-                                                {emptyTitle}
+                                                {resolvedEmptyTitle}
                                             </h3>
                                             <p className="text-sm leading-relaxed text-muted-foreground">
-                                                {emptyDescription}
+                                                {resolvedEmptyDescription}
                                             </p>
                                         </div>
                                     </div>

@@ -6,28 +6,31 @@ import {
     type AdminTableColumn,
 } from '@/components/admin/admin-table-shell';
 import { Button } from '@/components/ui/button';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard } from '@/routes';
 import { index as mediaIndex } from '@/routes/admin/media';
 
-const columns: AdminTableColumn[] = [
-    { key: 'preview', label: 'Asset' },
-    { key: 'mime', label: 'Type' },
-    { key: 'size', label: 'Size' },
-    { key: 'usage', label: 'Snapshot References' },
-    { key: 'uploaded', label: 'Uploaded' },
-    { key: 'actions', label: 'Actions', align: 'right' },
-];
-
 export default function AdminMedia() {
+    const { t } = useAdminI18n();
+
+    const columns: AdminTableColumn[] = [
+        { key: 'preview', label: t('admin.media.col.asset') },
+        { key: 'mime', label: t('admin.media.col.type') },
+        { key: 'size', label: t('admin.media.col.size') },
+        { key: 'usage', label: t('admin.media.col.usage') },
+        { key: 'uploaded', label: t('admin.media.col.uploaded') },
+        { key: 'actions', label: t('admin.media.col.actions'), align: 'right' },
+    ];
+
     return (
         <>
-            <Head title="Media Library" />
+            <Head title={t('admin.media.title')} />
 
             <div className="flex flex-1 flex-col gap-6">
                 <AdminPageHeader
-                    title="Media Library"
-                    description="Centralized private media storage for Section Builder images and branding assets, with automatic reference protection against accidental deletion."
-                    statusLabel="Backend Pending · NSV-04"
+                    title={t('admin.media.title')}
+                    description={t('admin.media.description')}
+                    statusLabel={t('admin.media.badge')}
                     statusTone="pending"
                     actions={
                         <Button
@@ -36,7 +39,7 @@ export default function AdminMedia() {
                             className="h-10 rounded-full px-4 text-xs font-semibold"
                         >
                             <Upload className="size-3.5" />
-                            Upload Media (NSV-04)
+                            {t('admin.media.uploadPending')}
                         </Button>
                     }
                 />
@@ -48,29 +51,31 @@ export default function AdminMedia() {
                         </span>
                         <div className="space-y-0.5">
                             <p className="text-sm font-semibold text-foreground">
-                                Private Media Protection Policy
+                                {t('admin.media.policyTitle')}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                                Uploaded files will be stored on the private
-                                disk, delivered via access-checked{' '}
-                                <code>GET /media/&#123;media&#125;</code>, and
-                                blocked from deletion while referenced by any
-                                draft or published snapshot.
+                                {t('admin.media.policyPrefix')}
+                                <code>GET /media/&#123;media&#125;</code>
+                                {t('admin.media.policySuffix')}
                             </p>
                         </div>
                     </div>
                 </div>
 
                 <AdminTableShell
-                    searchPlaceholder="Search media by filename or alt text..."
-                    countLabel="0 media assets"
-                    filterChips={['All Types', 'Referenced', 'Unreferenced']}
+                    searchPlaceholder={t('admin.media.searchPlaceholder')}
+                    countLabel={t('admin.media.countLabel')}
+                    filterChips={[
+                        t('admin.media.filter.allTypes'),
+                        t('admin.media.filter.referenced'),
+                        t('admin.media.filter.unreferenced'),
+                    ]}
                     columns={columns}
                     hasRows={false}
                     emptyIcon={Image}
-                    emptyBadge="Awaiting NSV-04 Migration"
-                    emptyTitle="Media Library is not connected yet"
-                    emptyDescription="The centralized media table, secure upload validation, preview gallery, and snapshot reference locking will be implemented in NSV-04."
+                    emptyBadge={t('admin.media.emptyBadge')}
+                    emptyTitle={t('admin.media.emptyTitle')}
+                    emptyDescription={t('admin.media.emptyDesc')}
                 />
             </div>
         </>
@@ -79,7 +84,15 @@ export default function AdminMedia() {
 
 AdminMedia.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Media Library', href: mediaIndex() },
+        {
+            title: 'Dashboard',
+            titleKey: 'nav.dashboard' as const,
+            href: dashboard(),
+        },
+        {
+            title: 'Media Library',
+            titleKey: 'nav.media' as const,
+            href: mediaIndex(),
+        },
     ],
 };

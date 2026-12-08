@@ -1,8 +1,10 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
+import type { AdminTranslationKey } from '@/lib/admin-i18n';
 
 export type BreadcrumbItem = {
     title: string;
+    titleKey?: AdminTranslationKey;
     href: NonNullable<InertiaLinkProps['href']>;
 };
 

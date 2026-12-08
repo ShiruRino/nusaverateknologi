@@ -1,13 +1,12 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->get(route('profile.edit'));
+    $response = $this->actingAs($user)->get(route('profile.edit'));
 
     $response->assertOk();
 });
@@ -15,12 +14,10 @@ test('profile page is displayed', function () {
 test('profile information can be updated', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->patch(route('profile.update'), [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+    $response = $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+    ]);
 
     $response
         ->assertSessionHasNoErrors()
@@ -36,8 +33,7 @@ test('profile information can be updated', function () {
 test('email is stored in lowercase so the user can still log in', function () {
     $user = User::factory()->create();
 
-    $this
-        ->actingAs($user)
+    $this->actingAs($user)
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'Test@Example.com',
@@ -61,8 +57,7 @@ test('email must be unique regardless of case', function () {
 
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
+    $response = $this->actingAs($user)
         ->from(route('profile.edit'))
         ->patch(route('profile.update'), [
             'name' => 'Test User',
@@ -74,53 +69,47 @@ test('email must be unique regardless of case', function () {
         ->assertRedirect(route('profile.edit'));
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+test(
+    'email verification status is unchanged when the email address is unchanged',
+    function () {
+        $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->patch(route('profile.update'), [
+        $response = $this->actingAs($user)->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => $user->email,
         ]);
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
 
-    expect($user->refresh()->email_verified_at)->not->toBeNull();
-});
+        expect($user->refresh()->email_verified_at)->not->toBeNull();
+    },
+);
 
-test('user can delete their account', function () {
-    $user = User::factory()->create();
+test(
+    'self-service account deletion route is disabled and leaves admin account intact',
+    function () {
+        expect(Route::has('profile.destroy'))->toBeFalse();
 
-    $response = $this
-        ->actingAs($user)
-        ->delete(route('profile.destroy'), [
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->delete('/settings/profile', [
             'password' => 'password',
         ]);
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect(route('home'));
+        $response->assertMethodNotAllowed();
 
-    $this->assertGuest();
-    expect($user->fresh())->toBeNull();
-});
+        $this->assertAuthenticatedAs($user);
+        expect($user->fresh())->not->toBeNull();
+    },
+);
 
-test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
+test(
+    'guests cannot invoke self-service account deletion endpoint',
+    function () {
+        $response = $this->delete('/settings/profile');
 
-    $response = $this
-        ->actingAs($user)
-        ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), [
-            'password' => 'wrong-password',
-        ]);
-
-    $response
-        ->assertSessionHasErrors('password')
-        ->assertRedirect(route('profile.edit'));
-
-    expect($user->fresh())->not->toBeNull();
-});
+        $response->assertMethodNotAllowed();
+    },
+);

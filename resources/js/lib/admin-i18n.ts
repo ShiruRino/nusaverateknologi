@@ -1,0 +1,1162 @@
+import { router, usePage } from '@inertiajs/react';
+import { useCallback, useEffect, useState } from 'react';
+import { update as updateLocale } from '@/routes/locale';
+
+export type AdminLocale = 'id' | 'en';
+
+export const ADMIN_LOCALES: ReadonlyArray<{
+    code: AdminLocale;
+    shortLabel: string;
+    label: string;
+}> = [
+    { code: 'id', shortLabel: 'ID', label: 'Bahasa Indonesia' },
+    { code: 'en', shortLabel: 'EN', label: 'English' },
+] as const;
+
+const id = {
+    // Common & Chrome
+    'common.brand': 'Nusavera CMS',
+    'common.cmsBadge': 'CMS',
+    'common.dashboardTooltip': 'Dasbor Nusavera CMS',
+    'common.toggleSidebar': 'Buka atau tutup sidebar navigasi',
+    'common.switchToLight': 'Ganti ke mode terang',
+    'common.switchToDark': 'Ganti ke mode gelap',
+    'common.language': 'Bahasa',
+    'common.selectLanguage': 'Pilih bahasa antarmuka admin',
+    'common.backToWebsite': 'Lihat Website Publik',
+    'common.notConnected': 'Belum terhubung',
+    'common.backendPending': 'Menunggu backend',
+    'common.fixedV1': 'Tetap v1',
+    'common.verified': 'Terverifikasi',
+    'common.unverified': 'Belum terverifikasi',
+    'common.active': 'Aktif',
+    'common.enabled': 'Aktif',
+    'common.disabled': 'Nonaktif',
+    'common.saved': 'Tersimpan',
+    'common.cancel': 'Batal',
+    'common.close': 'Tutup',
+    'common.continue': 'Lanjutkan',
+    'common.confirm': 'Konfirmasi',
+    'common.back': 'Kembali',
+    'common.save': 'Simpan',
+    'common.manage': 'Kelola',
+    'common.open': 'Buka',
+    'common.or': 'atau',
+    'common.you': 'Anda',
+    'common.readOnly': 'Hanya baca',
+    'common.loadingContent': 'Memuat konten halaman admin...',
+    'common.somethingWentWrong': 'Terjadi kesalahan.',
+
+    // Navigation
+    'nav.group.workspace': 'Ruang Kerja',
+    'nav.group.management': 'Manajemen',
+    'nav.group.system': 'Sistem',
+    'nav.dashboard': 'Dasbor',
+    'nav.pages': 'Halaman',
+    'nav.media': 'Pustaka Media',
+    'nav.inquiries': 'Pesan Kontak',
+    'nav.preview': 'Pratinjau Website',
+    'nav.activity': 'Aktivitas',
+    'nav.users': 'Pengguna',
+    'nav.seo': 'SEO',
+    'nav.settings': 'Pengaturan Global',
+    'nav.viewPublicWebsite': 'Lihat Website Publik',
+    'nav.accountSettings': 'Pengaturan Akun',
+    'nav.profile': 'Profil',
+    'nav.security': 'Keamanan',
+    'nav.appearance': 'Tampilan',
+    'nav.logout': 'Keluar',
+
+    // Fixed Pages Metadata
+    'fixedPages.home.title': 'Beranda',
+    'fixedPages.home.summary':
+        'Carousel hero, layanan, alur kerja, tech stack, portofolio & produk unggulan, keunggulan, dan ajakan bertindak.',
+    'fixedPages.about.title': 'Tentang Kami',
+    'fixedPages.about.summary':
+        'Hero tentang kami, pengenalan studio, visi & misi, dan nilai perusahaan.',
+    'fixedPages.contact.title': 'Kontak',
+    'fixedPages.contact.summary':
+        'Detail kontak inti, peta interaktif Leaflet, dan formulir pesan kontak.',
+
+    // Table Shell Defaults
+    'table.searchDefault': 'Cari data...',
+    'table.sortDefault': 'Urutkan: bawaan',
+    'table.sortNewest': 'Urutkan: terbaru',
+    'table.filtersReady': 'Filter siap dihubungkan ke backend',
+    'table.paginationEmpty': '0 dari 0',
+    'table.paginationRange': '1–:count dari :count',
+    'table.previousPage': 'Halaman sebelumnya',
+    'table.nextPage': 'Halaman berikutnya',
+    'table.selectAllRows': 'Pilih semua baris',
+    'table.emptyTitleDefault': 'Data belum terhubung',
+    'table.emptyDescDefault':
+        'Data akan muncul di sini setelah integrasi backend selesai.',
+
+    // Dashboard
+    'dashboard.welcome': 'Selamat datang kembali, :name!',
+    'dashboard.subtitle':
+        'Kelola halaman company profile Nusavera Teknologi, aset media, pengaturan global, dan pesan kontak masuk dalam satu ruang kerja.',
+    'dashboard.adminCountSingle': ':count Akun Admin',
+    'dashboard.adminCountPlural': ':count Akun Admin',
+    'dashboard.stat.pages.label': 'Halaman Website',
+    'dashboard.stat.pages.caption':
+        'Rute publik Beranda, Tentang Kami, dan Kontak aktif serta terstruktur.',
+    'dashboard.stat.pages.hrefLabel': 'Kelola halaman website',
+    'dashboard.stat.draft.label': 'Konten Draf',
+    'dashboard.stat.draft.caption':
+        'Penyimpanan snapshot draf dan terbit akan dihubungkan pada NSV-04.',
+    'dashboard.stat.draft.hrefLabel': 'Buka ruang kerja pratinjau',
+    'dashboard.stat.inquiries.label': 'Pesan Baru',
+    'dashboard.stat.inquiries.caption':
+        'Penyimpanan kotak masuk pesan kontak akan dihubungkan pada NSV-05.',
+    'dashboard.stat.inquiries.hrefLabel': 'Buka pesan kontak',
+    'dashboard.stat.media.label': 'Aset Media',
+    'dashboard.stat.media.caption':
+        'Pustaka media privat terpusat akan dihubungkan pada NSV-04.',
+    'dashboard.stat.media.hrefLabel': 'Buka pustaka media',
+    'dashboard.overview.title': 'Ringkasan Website',
+    'dashboard.overview.badge': '3 Halaman Tetap',
+    'dashboard.overview.description':
+        'Rute publik saat ini masih disajikan dari fixture pengembangan statis hingga NSV-04.',
+    'dashboard.overview.goToPages': 'Buka modul Halaman',
+    'dashboard.overview.essentialSection': 'Section utama:',
+    'dashboard.overview.viewPublicPage': 'Lihat halaman publik :page',
+    'dashboard.inquiries.title': 'Pesan Kontak Terbaru',
+    'dashboard.inquiries.badge': 'Menunggu Backend · NSV-05',
+    'dashboard.inquiries.description':
+        'Pesan masuk yang dikirim melalui halaman Kontak publik akan tampil di sini.',
+    'dashboard.inquiries.viewModule': 'Lihat modul Pesan Kontak',
+    'dashboard.inquiries.emptyTitle': 'Database pesan kontak belum terhubung',
+    'dashboard.inquiries.emptyDescPrefix': 'Penyimpanan untuk ',
+    'dashboard.inquiries.emptyDescSuffix':
+        ' serta filter status kotak masuk (Baru, Dibaca, Dihubungi, Diarsipkan) akan diaktifkan pada NSV-05.',
+    'dashboard.inquiries.inspectShell': 'Lihat Modul Pesan Kontak',
+    'dashboard.quickActions.title': 'Aksi Cepat',
+    'dashboard.quickActions.description':
+        'Pintasan langsung ke area inti ruang kerja CMS dan website publik.',
+    'dashboard.quickActions.managePages.title': 'Kelola Halaman',
+    'dashboard.quickActions.managePages.desc':
+        'Tinjau struktur halaman tetap Beranda, Tentang Kami, dan Kontak',
+    'dashboard.quickActions.media.title': 'Pustaka Media',
+    'dashboard.quickActions.media.desc': 'Ruang kerja media privat terpusat',
+    'dashboard.quickActions.publicSite.title': 'Lihat Website Publik',
+    'dashboard.quickActions.publicSite.desc':
+        'Buka company profile publik di tab baru',
+    'dashboard.quickActions.settings.title': 'Pengaturan Global',
+    'dashboard.quickActions.settings.desc':
+        'Konfigurasi branding, kontak, peta, dan tautan sosial',
+
+    // Admin Pages: Pages
+    'admin.pages.title': 'Halaman',
+    'admin.pages.description':
+        'Nusavera CMS mengelola tiga halaman company profile publik tetap menggunakan Structured Section Builder. Pembuatan halaman dinamis sengaja di luar cakupan.',
+    'admin.pages.badge': 'Section Builder · Menunggu NSV-04',
+    'admin.pages.actionBuilder': 'Section Builder (NSV-04)',
+    'admin.pages.pageCardTitle': 'Halaman :page',
+    'admin.pages.viewLive': 'Lihat Publik',
+    'admin.pages.searchPlaceholder': 'Cari halaman tetap...',
+    'admin.pages.countLabel': ':count halaman tetap',
+    'admin.pages.filter.fixedScope': 'Cakupan Tetap: v1',
+    'admin.pages.filter.snapshotPending': 'DB Snapshot: Menunggu',
+    'admin.pages.col.page': 'Halaman',
+    'admin.pages.col.route': 'Rute Publik',
+    'admin.pages.col.essential': 'Section Terlindungi',
+    'admin.pages.col.status': 'Status CMS',
+    'admin.pages.col.actions': 'Aksi',
+    'admin.pages.documentKey': 'Kunci dokumen:',
+    'admin.pages.statusPending': 'Belum terhubung · NSV-04',
+    'admin.pages.editSections': 'Edit Section',
+    'admin.pages.live': 'Publik',
+    'admin.pages.selectRow': 'Pilih :page',
+
+    // Admin Pages: Media
+    'admin.media.title': 'Pustaka Media',
+    'admin.media.description':
+        'Penyimpanan media privat terpusat untuk gambar Section Builder dan aset merek, dengan proteksi referensi otomatis agar tidak terhapus secara tidak sengaja.',
+    'admin.media.badge': 'Menunggu Backend · NSV-04',
+    'admin.media.uploadPending': 'Unggah Media (NSV-04)',
+    'admin.media.policyTitle': 'Kebijakan Proteksi Media Privat',
+    'admin.media.policyPrefix':
+        'File yang diunggah akan disimpan pada disk privat, disajikan melalui endpoint tervalidasi ',
+    'admin.media.policySuffix':
+        ', serta dicegah dari penghapusan selama masih direferensikan oleh snapshot draf atau terbit.',
+    'admin.media.searchPlaceholder':
+        'Cari media berdasarkan nama file atau teks alt...',
+    'admin.media.countLabel': '0 aset media',
+    'admin.media.filter.allTypes': 'Semua Tipe',
+    'admin.media.filter.referenced': 'Direferensikan',
+    'admin.media.filter.unreferenced': 'Tidak Direferensikan',
+    'admin.media.col.asset': 'Aset',
+    'admin.media.col.type': 'Tipe',
+    'admin.media.col.size': 'Ukuran',
+    'admin.media.col.usage': 'Referensi Snapshot',
+    'admin.media.col.uploaded': 'Diunggah',
+    'admin.media.col.actions': 'Aksi',
+    'admin.media.emptyBadge': 'Menunggu Migrasi NSV-04',
+    'admin.media.emptyTitle': 'Pustaka Media belum terhubung',
+    'admin.media.emptyDesc':
+        'Tabel media terpusat, validasi unggahan aman, galeri pratinjau, dan penguncian referensi snapshot akan diimplementasikan pada NSV-04.',
+
+    // Admin Pages: Inquiries
+    'admin.inquiries.title': 'Pesan Kontak',
+    'admin.inquiries.description':
+        'Tinjau dan kelola pesan pengunjung yang dikirim melalui halaman Kontak publik. Pesan disimpan di database tanpa penerusan SMTP pada CMS v1.',
+    'admin.inquiries.badge': 'Menunggu Backend · NSV-05',
+    'admin.inquiries.strip.new': 'Baru',
+    'admin.inquiries.strip.newCaption': 'Pesan belum dibaca',
+    'admin.inquiries.strip.read': 'Dibaca',
+    'admin.inquiries.strip.readCaption': 'Sudah ditinjau admin',
+    'admin.inquiries.strip.contacted': 'Dihubungi',
+    'admin.inquiries.strip.contactedCaption': 'Sudah ditindaklanjuti',
+    'admin.inquiries.strip.archived': 'Diarsipkan',
+    'admin.inquiries.strip.archivedCaption': 'Percakapan selesai',
+    'admin.inquiries.searchPlaceholder': 'Cari pesan kontak...',
+    'admin.inquiries.countLabel': '0 pesan',
+    'admin.inquiries.col.sender': 'Pengirim',
+    'admin.inquiries.col.email': 'Email',
+    'admin.inquiries.col.message': 'Pesan',
+    'admin.inquiries.col.status': 'Status',
+    'admin.inquiries.col.received': 'Diterima',
+    'admin.inquiries.col.actions': 'Aksi',
+    'admin.inquiries.emptyBadge': 'Menunggu Backend NSV-05',
+    'admin.inquiries.emptyTitle': 'Kotak masuk Pesan Kontak belum terhubung',
+    'admin.inquiries.emptyDesc':
+        'Penyimpanan database untuk contact_inquiries, pengiriman formulir publik dengan pembatasan laju, tampilan detail, dan filter status akan diaktifkan pada NSV-05.',
+
+    // Admin Pages: Preview
+    'admin.preview.title': 'Pratinjau Website',
+    'admin.preview.description':
+        'Pratinjau privat terautentikasi untuk memeriksa konten draf sebelum dipublikasikan ke website publik.',
+    'admin.preview.badge': 'Pratinjau Draf Belum Tersedia · Menunggu NSV-04',
+    'admin.preview.noticeTitle': 'Pratinjau Snapshot Draf Belum Terhubung',
+    'admin.preview.noticePrefix':
+        'Rute pratinjau privat akan menggabungkan snapshot draf halaman dengan Pengaturan Global terbit, sedangkan Pengaturan Global memiliki rute pratinjau terisolasi. Hingga ',
+    'admin.preview.noticeSuffix':
+        ' diimplementasikan pada NSV-04/NSV-05, Anda tetap dapat meninjau halaman publik aktif di bawah ini.',
+    'admin.preview.cardTitle': 'Pratinjau Draf :page',
+    'admin.preview.pendingNsv04': 'Menunggu NSV-04',
+    'admin.preview.pendingNsv05': 'Menunggu NSV-05',
+    'admin.preview.cardDescPrefix': 'Menggabungkan snapshot draf ',
+    'admin.preview.cardDescMiddle': ' dengan ',
+    'admin.preview.cardDescSuffix': ' terbit di balik autentikasi admin.',
+    'admin.preview.openDraftPreview': 'Buka Pratinjau Draf',
+    'admin.preview.openLivePath': 'Buka Publik (:path)',
+    'admin.preview.settingsTitle': 'Pratinjau Pengaturan Global',
+    'admin.preview.settingsDescPrefix':
+        'Pratinjau privat khusus yang memadukan draf ',
+    'admin.preview.settingsDescSuffix':
+        ' (branding, kontak, peta, tautan sosial) dengan konten halaman publik terbit.',
+    'admin.preview.openSettingsPreview': 'Buka Pratinjau Pengaturan',
+    'admin.preview.documentLabel': 'Dokumen:',
+
+    // Admin Pages: Activity
+    'admin.activity.title': 'Aktivitas',
+    'admin.activity.description':
+        'Ruang kerja yang dicadangkan untuk pelacakan aktivitas operasional mendatang. Pencatatan audit sengaja ditunda di luar rilis inti CMS v1.',
+    'admin.activity.badge': 'Ditunda · Fase Mendatang',
+    'admin.activity.searchPlaceholder': 'Cari peristiwa aktivitas...',
+    'admin.activity.countLabel': '0 peristiwa tercatat',
+    'admin.activity.filter.publishing': 'Publikasi',
+    'admin.activity.filter.drafts': 'Simpan Draf',
+    'admin.activity.filter.settings': 'Pengaturan',
+    'admin.activity.col.timestamp': 'Waktu',
+    'admin.activity.col.actor': 'Admin',
+    'admin.activity.col.action': 'Peristiwa',
+    'admin.activity.col.resource': 'Target',
+    'admin.activity.col.status': 'Hasil',
+    'admin.activity.emptyBadge': 'Belum Diimplementasikan di CMS v1',
+    'admin.activity.emptyTitle':
+        'Pencatatan aktivitas dijadwalkan untuk pengembangan mendatang',
+    'admin.activity.emptyDesc':
+        'Kerangka modul ini disiapkan dalam arsitektur navigasi agar jejak audit dapat diintegrasikan tanpa mengubah tata letak admin.',
+
+    // Admin Pages: Users
+    'admin.users.title': 'Pengguna',
+    'admin.users.description':
+        'Tinjauan hanya-baca atas akun administrator yang dibuat pengembang. Nusavera CMS menggunakan satu role admin tanpa registrasi publik, RBAC multi-role, atau CRUD pengguna.',
+    'admin.users.badge': 'Satu Role Admin · Tanpa CRUD Pengguna',
+    'admin.users.manageMyAccount': 'Kelola Akun Saya',
+    'admin.users.policyTitle': 'Akses Khusus Provisioning Pengembang',
+    'admin.users.policyDesc':
+        'Akun administrator baru dibuat melalui Artisan seeder lokal atau prosedur deployment terkontrol. Penghapusan akun mandiri dinonaktifkan; Anda dapat memperbarui profil, kata sandi, 2FA, dan passkey melalui Pengaturan Akun.',
+    'admin.users.searchPlaceholder': 'Cari akun administrator...',
+    'admin.users.countSingle': ':count administrator',
+    'admin.users.countPlural': ':count administrator',
+    'admin.users.filter.role': 'Role: Admin',
+    'admin.users.filter.regOff': 'Registrasi Publik: Nonaktif',
+    'admin.users.col.admin': 'Administrator',
+    'admin.users.col.role': 'Model Akses',
+    'admin.users.col.verified': 'Verifikasi',
+    'admin.users.col.created': 'Terdaftar',
+    'admin.users.col.actions': 'Akun',
+    'admin.users.roleAdmin': 'Administrator',
+    'admin.users.emptyTitle': 'Tidak ada akun administrator ditemukan',
+    'admin.users.emptyDesc':
+        'Buat akun administrator melalui AdminSeeder interaktif.',
+
+    // Admin Pages: SEO
+    'admin.seo.title': 'SEO',
+    'admin.seo.description':
+        'Kelola metadata pencarian dasar per halaman (meta title, meta description, dan gambar Open Graph) untuk ketiga halaman publik tetap. Sitemap dan otomasi skema ditunda.',
+    'admin.seo.badge': 'Menunggu Backend · NSV-04',
+    'admin.seo.searchPlaceholder': 'Cari entri SEO halaman...',
+    'admin.seo.countLabel': ':count catatan metadata halaman tetap',
+    'admin.seo.filter.basic': 'Metadata Dasar v1',
+    'admin.seo.filter.sitemap': 'Sitemap: Ditunda',
+    'admin.seo.col.page': 'Halaman',
+    'admin.seo.col.metaTitle': 'Meta Title',
+    'admin.seo.col.metaDesc': 'Meta Description',
+    'admin.seo.col.ogImage': 'Gambar OG',
+    'admin.seo.col.status': 'Status',
+    'admin.seo.col.actions': 'Aksi',
+    'admin.seo.notConnectedYet': 'Belum terhubung',
+    'admin.seo.mediaSlot': 'Slot Pustaka Media',
+    'admin.seo.pendingNsv04': 'Menunggu NSV-04',
+    'admin.seo.editMetadata': 'Edit Metadata',
+    'admin.seo.selectRow': 'Pilih SEO :page',
+
+    // Admin Pages: Global Settings
+    'admin.settings.title': 'Pengaturan Global',
+    'admin.settings.description':
+        'Konfigurasi terstruktur untuk dokumen CMS site_settings dengan dukungan draf, pratinjau terisolasi, dan publikasi atomik. Rute navigasi publik tetap terkunci.',
+    'admin.settings.badge': 'Menunggu Backend · NSV-05',
+    'admin.settings.saveDraftPending': 'Simpan Draf (NSV-05)',
+    'admin.settings.navPolicyTitle': 'Kebijakan Navigasi Publik Tetap',
+    'admin.settings.navPolicyPrefix': 'Rute navigasi publik (',
+    'admin.settings.navPolicySuffix':
+        ') sengaja ditetapkan pada CMS v1 dan tidak dapat dibuat atau dihapus secara dinamis.',
+    'admin.settings.schemaKey': 'Kunci skema:',
+    'admin.settings.pendingNsv05': 'Menunggu NSV-05',
+    'admin.settings.plannedFields': 'Field Terencana',
+    'admin.settings.group.branding.title': 'Identitas & Merek',
+    'admin.settings.group.branding.desc':
+        'Nama situs, tagline, referensi logo header dari Pustaka Media, dan teks hak cipta footer.',
+    'admin.settings.group.contact.title': 'Informasi Kontak Publik',
+    'admin.settings.group.contact.desc':
+        'Email utama, label nomor telepon, tautan tel, dan alamat perusahaan yang tampil di header, kartu kontak, dan footer.',
+    'admin.settings.group.map.title': 'Koordinat Peta Interaktif',
+    'admin.settings.group.map.desc':
+        'Latitude, longitude, level zoom, dan label popup marker yang ditampilkan pada peta Leaflet halaman Kontak.',
+    'admin.settings.group.social.title': 'Tautan Media Sosial',
+    'admin.settings.group.social.desc':
+        'Daftar profil media sosial yang diizinkan secara berurutan beserta pengaturan tampil pada bilah samping publik.',
+
+    // Auth Layout & Shared
+    'auth.footerNote': 'Akses khusus administrator Nusavera Teknologi.',
+    'auth.privateAccessBadge': 'Portal Admin Privat',
+
+    // Auth: Login
+    'auth.login.headTitle': 'Masuk',
+    'auth.login.title': 'Masuk ke Nusavera CMS',
+    'auth.login.description':
+        'Masukkan kredensial administrator Anda untuk mengelola company profile Nusavera.',
+    'auth.login.emailLabel': 'Alamat email',
+    'auth.login.emailPlaceholder': 'admin@nusaverateknologi.com',
+    'auth.login.passwordLabel': 'Kata sandi',
+    'auth.login.passwordPlaceholder': 'Masukkan kata sandi',
+    'auth.login.forgotPassword': 'Lupa kata sandi?',
+    'auth.login.rememberMe': 'Ingat saya di perangkat ini',
+    'auth.login.submit': 'Masuk',
+    'auth.login.noPublicRegistration':
+        'Registrasi publik dinonaktifkan. Hubungi pengelola sistem jika Anda membutuhkan akses.',
+
+    // Auth: Forgot Password
+    'auth.forgotPassword.headTitle': 'Lupa kata sandi',
+    'auth.forgotPassword.title': 'Atur ulang kata sandi',
+    'auth.forgotPassword.description':
+        'Masukkan email administrator Anda untuk menerima tautan pengaturan ulang kata sandi.',
+    'auth.forgotPassword.emailLabel': 'Alamat email',
+    'auth.forgotPassword.emailPlaceholder': 'admin@nusaverateknologi.com',
+    'auth.forgotPassword.submit': 'Kirim tautan atur ulang',
+    'auth.forgotPassword.backPrompt': 'Ingat kata sandi Anda?',
+    'auth.forgotPassword.backToLogin': 'Kembali ke halaman masuk',
+
+    // Auth: Reset Password
+    'auth.resetPassword.headTitle': 'Atur ulang kata sandi',
+    'auth.resetPassword.title': 'Buat kata sandi baru',
+    'auth.resetPassword.description':
+        'Masukkan kata sandi baru yang kuat untuk akun administrator Anda.',
+    'auth.resetPassword.emailLabel': 'Alamat email',
+    'auth.resetPassword.passwordLabel': 'Kata sandi baru',
+    'auth.resetPassword.passwordPlaceholder': 'Masukkan kata sandi baru',
+    'auth.resetPassword.confirmPasswordLabel': 'Konfirmasi kata sandi',
+    'auth.resetPassword.confirmPasswordPlaceholder': 'Ulangi kata sandi baru',
+    'auth.resetPassword.submit': 'Simpan kata sandi baru',
+
+    // Auth: Verify Email
+    'auth.verifyEmail.headTitle': 'Verifikasi email',
+    'auth.verifyEmail.title': 'Verifikasi alamat email',
+    'auth.verifyEmail.description':
+        'Silakan verifikasi alamat email Anda dengan mengklik tautan yang telah kami kirimkan.',
+    'auth.verifyEmail.sentNotice':
+        'Tautan verifikasi baru telah dikirim ke alamat email akun Anda.',
+    'auth.verifyEmail.resendButton': 'Kirim ulang email verifikasi',
+    'auth.verifyEmail.logout': 'Keluar',
+
+    // Auth: Confirm Password
+    'auth.confirmPassword.headTitle': 'Konfirmasi kata sandi',
+    'auth.confirmPassword.title': 'Konfirmasi kata sandi Anda',
+    'auth.confirmPassword.description':
+        'Ini adalah area terlindungi. Konfirmasi kata sandi Anda sebelum melanjutkan.',
+    'auth.confirmPassword.passwordLabel': 'Kata sandi',
+    'auth.confirmPassword.passwordPlaceholder': 'Masukkan kata sandi Anda',
+    'auth.confirmPassword.submit': 'Konfirmasi kata sandi',
+
+    // Auth: Two-Factor Challenge
+    'auth.twoFactor.headTitle': 'Autentikasi Dua Faktor',
+    'auth.twoFactor.codeTitle': 'Kode Autentikasi',
+    'auth.twoFactor.codeDescription':
+        'Masukkan kode 6 digit dari aplikasi autentikator Anda.',
+    'auth.twoFactor.codeToggle': 'gunakan kode pemulihan',
+    'auth.twoFactor.recoveryTitle': 'Kode Pemulihan',
+    'auth.twoFactor.recoveryDescription':
+        'Konfirmasi akses akun Anda dengan memasukkan salah satu kode pemulihan darurat.',
+    'auth.twoFactor.recoveryToggle': 'gunakan kode autentikator',
+    'auth.twoFactor.recoveryPlaceholder': 'Masukkan kode pemulihan',
+    'auth.twoFactor.submit': 'Verifikasi & Lanjutkan',
+    'auth.twoFactor.orPrefix': 'atau Anda dapat',
+
+    // Auth: Passkey Verify
+    'auth.passkey.signInWithPasskey': 'Masuk dengan Passkey',
+    'auth.passkey.authenticating': 'Memverifikasi...',
+    'auth.passkey.orEmail': 'Atau lanjutkan dengan email',
+    'auth.passkey.confirmLabel': 'Konfirmasi dengan passkey',
+    'auth.passkey.confirming': 'Mengonfirmasi...',
+    'auth.passkey.orPassword': 'Atau konfirmasi dengan kata sandi',
+
+    // Settings Layout
+    'settings.layout.title': 'Pengaturan Akun',
+    'settings.layout.description':
+        'Kelola profil administrator, keamanan autentikasi, dan tampilan antarmuka Anda.',
+    'settings.layout.navAria': 'Navigasi pengaturan akun',
+
+    // Settings: Profile
+    'settings.profile.headTitle': 'Pengaturan profil',
+    'settings.profile.heading': 'Informasi profil',
+    'settings.profile.description':
+        'Perbarui nama tampilan dan alamat email akun administrator Anda.',
+    'settings.profile.nameLabel': 'Nama lengkap',
+    'settings.profile.namePlaceholder': 'Nama administrator',
+    'settings.profile.emailLabel': 'Alamat email',
+    'settings.profile.emailPlaceholder': 'admin@nusaverateknologi.com',
+    'settings.profile.unverifiedNotice':
+        'Alamat email Anda belum terverifikasi.',
+    'settings.profile.resendVerification':
+        'Klik di sini untuk mengirim ulang email verifikasi.',
+    'settings.profile.verificationSent':
+        'Tautan verifikasi baru telah dikirim ke alamat email Anda.',
+    'settings.profile.save': 'Simpan perubahan',
+    'settings.profile.saved': 'Perubahan tersimpan',
+    'settings.profile.deletionDisabledTitle': 'Penghapusan akun dinonaktifkan',
+    'settings.profile.deletionDisabledDesc':
+        'Untuk melindungi akses Nusavera CMS, penghapusan akun administrator secara mandiri dinonaktifkan. Hubungi pengelola sistem untuk pengelolaan akun.',
+
+    // Settings: Security
+    'settings.security.headTitle': 'Pengaturan keamanan',
+    'settings.security.passwordHeading': 'Perbarui kata sandi',
+    'settings.security.passwordDescription':
+        'Gunakan kata sandi yang panjang dan unik agar akun administrator tetap aman.',
+    'settings.security.currentPassword': 'Kata sandi saat ini',
+    'settings.security.currentPasswordPlaceholder': 'Kata sandi saat ini',
+    'settings.security.newPassword': 'Kata sandi baru',
+    'settings.security.newPasswordPlaceholder': 'Kata sandi baru',
+    'settings.security.confirmPassword': 'Konfirmasi kata sandi',
+    'settings.security.confirmPasswordPlaceholder':
+        'Konfirmasi kata sandi baru',
+    'settings.security.savePassword': 'Simpan kata sandi',
+
+    // Settings: Two-Factor Authentication
+    'settings.twoFactor.heading': 'Autentikasi Dua Faktor',
+    'settings.twoFactor.description':
+        'Tambahkan lapisan keamanan ekstra menggunakan aplikasi autentikator TOTP.',
+    'settings.twoFactor.enabledNotice':
+        'Saat autentikasi dua faktor aktif, Anda akan diminta memasukkan PIN acak dari aplikasi autentikator saat masuk.',
+    'settings.twoFactor.disabledNotice':
+        'Aktifkan autentikasi dua faktor untuk melindungi akun dengan kode sementara dari aplikasi autentikator.',
+    'settings.twoFactor.enable': 'Aktifkan 2FA',
+    'settings.twoFactor.continueSetup': 'Lanjutkan Pengaturan',
+    'settings.twoFactor.disable': 'Nonaktifkan 2FA',
+    'settings.twoFactor.modal.verifyTitle': 'Verifikasi Kode Autentikasi',
+    'settings.twoFactor.modal.verifyDesc':
+        'Masukkan kode 6 digit dari aplikasi autentikator Anda.',
+    'settings.twoFactor.modal.enabledTitle': 'Autentikasi Dua Faktor Aktif',
+    'settings.twoFactor.modal.enabledDesc':
+        'Autentikasi dua faktor kini aktif. Pindai kode QR atau masukkan kunci manual di aplikasi autentikator Anda.',
+    'settings.twoFactor.modal.enableTitle': 'Aktifkan Autentikasi Dua Faktor',
+    'settings.twoFactor.modal.enableDesc':
+        'Untuk menyelesaikan pengaturan, pindai kode QR atau masukkan kunci manual di aplikasi autentikator Anda.',
+    'settings.twoFactor.modal.manualDivider':
+        'atau masukkan kode secara manual',
+    'settings.twoFactor.modal.copyAria': 'Salin kunci manual',
+    'settings.twoFactor.recovery.title': 'Kode Pemulihan 2FA',
+    'settings.twoFactor.recovery.description':
+        'Kode pemulihan memungkinkan Anda memulihkan akses jika perangkat 2FA hilang. Simpan di pengelola kata sandi yang aman.',
+    'settings.twoFactor.recovery.view': 'Lihat Kode Pemulihan',
+    'settings.twoFactor.recovery.hide': 'Sembunyikan Kode Pemulihan',
+    'settings.twoFactor.recovery.regenerate': 'Buat Ulang Kode',
+    'settings.twoFactor.recovery.hint':
+        'Setiap kode pemulihan hanya dapat digunakan satu kali. Klik Buat Ulang Kode jika Anda membutuhkan daftar baru.',
+    'settings.twoFactor.recovery.listAria': 'Daftar kode pemulihan',
+    'settings.twoFactor.recovery.loadingAria': 'Memuat kode pemulihan',
+
+    // Settings: Passkeys
+    'settings.passkeys.heading': 'Passkey',
+    'settings.passkeys.description':
+        'Masuk lebih cepat tanpa kata sandi menggunakan biometrik atau kunci keamanan perangkat.',
+    'settings.passkeys.emptyTitle': 'Belum ada passkey terdaftar',
+    'settings.passkeys.emptyDesc':
+        'Tambahkan passkey untuk masuk dengan autentikasi perangkat yang aman.',
+    'settings.passkeys.unsupported': 'Passkey tidak didukung di browser ini.',
+    'settings.passkeys.addButton': 'Tambah passkey',
+    'settings.passkeys.nameLabel': 'Nama passkey',
+    'settings.passkeys.namePlaceholder': 'contoh: Laptop Kantor, iPhone',
+    'settings.passkeys.nameHelp':
+        'Nama ini membantu Anda mengenali passkey di kemudian hari.',
+    'settings.passkeys.registerButton': 'Daftarkan passkey',
+    'settings.passkeys.registering': 'Mendaftarkan...',
+    'settings.passkeys.added': 'Ditambahkan :date',
+    'settings.passkeys.lastUsed': 'Terakhir digunakan :date',
+    'settings.passkeys.removeSrOnly': 'Hapus passkey',
+    'settings.passkeys.removeTitle': 'Hapus passkey',
+    'settings.passkeys.removeDesc':
+        'Apakah Anda yakin ingin menghapus passkey ":name"? Anda tidak lagi dapat menggunakannya untuk masuk.',
+    'settings.passkeys.removeConfirm': 'Hapus passkey',
+    'settings.passkeys.removing': 'Menghapus...',
+
+    // Settings: Appearance
+    'settings.appearance.headTitle': 'Pengaturan tampilan',
+    'settings.appearance.heading': 'Pengaturan tampilan',
+    'settings.appearance.description':
+        'Sesuaikan mode tema terang, gelap, atau mengikuti sistem untuk Admin Panel Nusavera.',
+    'settings.appearance.light': 'Terang',
+    'settings.appearance.dark': 'Gelap',
+    'settings.appearance.system': 'Sistem',
+    'settings.appearance.note':
+        'Preferensi tema hanya berlaku pada Admin Panel dan halaman autentikasi. Tampilan Website Publik tetap menggunakan tema gelap resminya.',
+} as const;
+
+export type AdminTranslationKey = keyof typeof id;
+
+const en: Record<AdminTranslationKey, string> = {
+    // Common & Chrome
+    'common.brand': 'Nusavera CMS',
+    'common.cmsBadge': 'CMS',
+    'common.dashboardTooltip': 'Nusavera CMS Dashboard',
+    'common.toggleSidebar': 'Toggle navigation sidebar',
+    'common.switchToLight': 'Switch to light mode',
+    'common.switchToDark': 'Switch to dark mode',
+    'common.language': 'Language',
+    'common.selectLanguage': 'Select admin interface language',
+    'common.backToWebsite': 'View Public Website',
+    'common.notConnected': 'Not connected',
+    'common.backendPending': 'Backend pending',
+    'common.fixedV1': 'Fixed v1',
+    'common.verified': 'Verified',
+    'common.unverified': 'Unverified',
+    'common.active': 'Active',
+    'common.enabled': 'Enabled',
+    'common.disabled': 'Disabled',
+    'common.saved': 'Saved',
+    'common.cancel': 'Cancel',
+    'common.close': 'Close',
+    'common.continue': 'Continue',
+    'common.confirm': 'Confirm',
+    'common.back': 'Back',
+    'common.save': 'Save',
+    'common.manage': 'Manage',
+    'common.open': 'Open',
+    'common.or': 'or',
+    'common.you': 'You',
+    'common.readOnly': 'Read-only',
+    'common.loadingContent': 'Loading admin page content...',
+    'common.somethingWentWrong': 'Something went wrong.',
+
+    // Navigation
+    'nav.group.workspace': 'Workspace',
+    'nav.group.management': 'Management',
+    'nav.group.system': 'System',
+    'nav.dashboard': 'Dashboard',
+    'nav.pages': 'Pages',
+    'nav.media': 'Media Library',
+    'nav.inquiries': 'Contact Inquiries',
+    'nav.preview': 'Preview Website',
+    'nav.activity': 'Activity',
+    'nav.users': 'Users',
+    'nav.seo': 'SEO',
+    'nav.settings': 'Global Settings',
+    'nav.viewPublicWebsite': 'View Public Website',
+    'nav.accountSettings': 'Account Settings',
+    'nav.profile': 'Profile',
+    'nav.security': 'Security',
+    'nav.appearance': 'Appearance',
+    'nav.logout': 'Log out',
+
+    // Fixed Pages Metadata
+    'fixedPages.home.title': 'Home',
+    'fixedPages.home.summary':
+        'Hero carousel, services, work process, tech stack, portfolio & flagship products, advantages, and call to action.',
+    'fixedPages.about.title': 'About',
+    'fixedPages.about.summary':
+        'About hero, studio introduction, vision & mission, and company values.',
+    'fixedPages.contact.title': 'Contact',
+    'fixedPages.contact.summary':
+        'Core contact details, interactive Leaflet map, and inquiry submission card.',
+
+    // Table Shell Defaults
+    'table.searchDefault': 'Search records...',
+    'table.sortDefault': 'Sort: default',
+    'table.sortNewest': 'Sort: newest',
+    'table.filtersReady': 'Filters ready for backend integration',
+    'table.paginationEmpty': '0 of 0',
+    'table.paginationRange': '1–:count of :count',
+    'table.previousPage': 'Previous page',
+    'table.nextPage': 'Next page',
+    'table.selectAllRows': 'Select all rows',
+    'table.emptyTitleDefault': 'No data connected yet',
+    'table.emptyDescDefault':
+        'Records will appear here once backend integration is completed.',
+
+    // Dashboard
+    'dashboard.welcome': 'Welcome back, :name!',
+    'dashboard.subtitle':
+        "Manage Nusavera Teknologi's company profile pages, media assets, global settings, and incoming inquiries from one workspace.",
+    'dashboard.adminCountSingle': ':count Admin Account',
+    'dashboard.adminCountPlural': ':count Admin Accounts',
+    'dashboard.stat.pages.label': 'Website Pages',
+    'dashboard.stat.pages.caption':
+        'Home, About, and Contact public routes are active and structured.',
+    'dashboard.stat.pages.hrefLabel': 'Manage website pages',
+    'dashboard.stat.draft.label': 'Draft Content',
+    'dashboard.stat.draft.caption':
+        'Draft & published snapshot storage will connect in NSV-04.',
+    'dashboard.stat.draft.hrefLabel': 'Open preview workspace',
+    'dashboard.stat.inquiries.label': 'New Inquiries',
+    'dashboard.stat.inquiries.caption':
+        'Contact inquiry inbox persistence will connect in NSV-05.',
+    'dashboard.stat.inquiries.hrefLabel': 'Open contact inquiries',
+    'dashboard.stat.media.label': 'Media Assets',
+    'dashboard.stat.media.caption':
+        'Centralized private media library will connect in NSV-04.',
+    'dashboard.stat.media.hrefLabel': 'Open media library',
+    'dashboard.overview.title': 'Website Overview',
+    'dashboard.overview.badge': '3 Fixed Pages',
+    'dashboard.overview.description':
+        'Public routes currently served from static development fixtures until NSV-04.',
+    'dashboard.overview.goToPages': 'Go to Pages module',
+    'dashboard.overview.essentialSection': 'Essential section:',
+    'dashboard.overview.viewPublicPage': 'View public :page page',
+    'dashboard.inquiries.title': 'Recent Inquiries',
+    'dashboard.inquiries.badge': 'Backend Pending · NSV-05',
+    'dashboard.inquiries.description':
+        'Incoming messages submitted through the public Contact page will appear here.',
+    'dashboard.inquiries.viewModule': 'View Contact Inquiries module',
+    'dashboard.inquiries.emptyTitle': 'Inquiry database is not connected yet',
+    'dashboard.inquiries.emptyDescPrefix': 'Storage for ',
+    'dashboard.inquiries.emptyDescSuffix':
+        ' and inbox status filters (New, Read, Contacted, Archived) will be activated during NSV-05.',
+    'dashboard.inquiries.inspectShell': 'Inspect Inquiries Shell',
+    'dashboard.quickActions.title': 'Quick Actions',
+    'dashboard.quickActions.description':
+        'Direct shortcuts to core CMS workspace areas and the live site.',
+    'dashboard.quickActions.managePages.title': 'Manage Pages',
+    'dashboard.quickActions.managePages.desc':
+        'Review fixed Home, About, and Contact shells',
+    'dashboard.quickActions.media.title': 'Media Library',
+    'dashboard.quickActions.media.desc': 'Centralized private media workspace',
+    'dashboard.quickActions.publicSite.title': 'View Public Website',
+    'dashboard.quickActions.publicSite.desc':
+        'Open live public company profile in a new tab',
+    'dashboard.quickActions.settings.title': 'Global Settings',
+    'dashboard.quickActions.settings.desc':
+        'Branding, contact, map, and social configuration',
+
+    // Admin Pages: Pages
+    'admin.pages.title': 'Pages',
+    'admin.pages.description':
+        'Nusavera CMS manages three fixed public company profile pages using the Structured Section Builder. Dynamic page creation is intentionally out of scope.',
+    'admin.pages.badge': 'Section Builder · Pending NSV-04',
+    'admin.pages.actionBuilder': 'Section Builder (NSV-04)',
+    'admin.pages.pageCardTitle': ':page Page',
+    'admin.pages.viewLive': 'View Live',
+    'admin.pages.searchPlaceholder': 'Search fixed pages...',
+    'admin.pages.countLabel': ':count fixed pages',
+    'admin.pages.filter.fixedScope': 'Fixed Scope: v1',
+    'admin.pages.filter.snapshotPending': 'Snapshot DB: Pending',
+    'admin.pages.col.page': 'Page',
+    'admin.pages.col.route': 'Public Route',
+    'admin.pages.col.essential': 'Protected Section',
+    'admin.pages.col.status': 'CMS Status',
+    'admin.pages.col.actions': 'Actions',
+    'admin.pages.documentKey': 'Document key:',
+    'admin.pages.statusPending': 'Not connected · NSV-04',
+    'admin.pages.editSections': 'Edit Sections',
+    'admin.pages.live': 'Live',
+    'admin.pages.selectRow': 'Select :page',
+
+    // Admin Pages: Media
+    'admin.media.title': 'Media Library',
+    'admin.media.description':
+        'Centralized private media storage for Section Builder images and branding assets, with automatic reference protection against accidental deletion.',
+    'admin.media.badge': 'Backend Pending · NSV-04',
+    'admin.media.uploadPending': 'Upload Media (NSV-04)',
+    'admin.media.policyTitle': 'Private Media Protection Policy',
+    'admin.media.policyPrefix':
+        'Uploaded files will be stored on the private disk, delivered via access-checked ',
+    'admin.media.policySuffix':
+        ', and blocked from deletion while referenced by any draft or published snapshot.',
+    'admin.media.searchPlaceholder': 'Search media by filename or alt text...',
+    'admin.media.countLabel': '0 media assets',
+    'admin.media.filter.allTypes': 'All Types',
+    'admin.media.filter.referenced': 'Referenced',
+    'admin.media.filter.unreferenced': 'Unreferenced',
+    'admin.media.col.asset': 'Asset',
+    'admin.media.col.type': 'Type',
+    'admin.media.col.size': 'Size',
+    'admin.media.col.usage': 'Snapshot References',
+    'admin.media.col.uploaded': 'Uploaded',
+    'admin.media.col.actions': 'Actions',
+    'admin.media.emptyBadge': 'Awaiting NSV-04 Migration',
+    'admin.media.emptyTitle': 'Media Library is not connected yet',
+    'admin.media.emptyDesc':
+        'The centralized media table, secure upload validation, preview gallery, and snapshot reference locking will be implemented in NSV-04.',
+
+    // Admin Pages: Inquiries
+    'admin.inquiries.title': 'Contact Inquiries',
+    'admin.inquiries.description':
+        'Review and triage visitor messages submitted through the public Contact page. Inquiries are persisted in the database without SMTP forwarding in CMS v1.',
+    'admin.inquiries.badge': 'Backend Pending · NSV-05',
+    'admin.inquiries.strip.new': 'New',
+    'admin.inquiries.strip.newCaption': 'Unread submissions',
+    'admin.inquiries.strip.read': 'Read',
+    'admin.inquiries.strip.readCaption': 'Reviewed by admin',
+    'admin.inquiries.strip.contacted': 'Contacted',
+    'admin.inquiries.strip.contactedCaption': 'Followed up directly',
+    'admin.inquiries.strip.archived': 'Archived',
+    'admin.inquiries.strip.archivedCaption': 'Closed threads',
+    'admin.inquiries.searchPlaceholder': 'Search inquiries...',
+    'admin.inquiries.countLabel': '0 inquiries',
+    'admin.inquiries.col.sender': 'Sender',
+    'admin.inquiries.col.email': 'Email',
+    'admin.inquiries.col.message': 'Message',
+    'admin.inquiries.col.status': 'Status',
+    'admin.inquiries.col.received': 'Received',
+    'admin.inquiries.col.actions': 'Actions',
+    'admin.inquiries.emptyBadge': 'Awaiting NSV-05 Backend',
+    'admin.inquiries.emptyTitle':
+        'Contact Inquiries inbox is not connected yet',
+    'admin.inquiries.emptyDesc':
+        'Database storage for contact_inquiries, rate-limited public form submissions, detail views, and status filtering will be activated in NSV-05.',
+
+    // Admin Pages: Preview
+    'admin.preview.title': 'Preview Website',
+    'admin.preview.description':
+        'Authenticated private preview for inspecting draft content before publishing to the live public website.',
+    'admin.preview.badge': 'Draft Preview Unavailable · Pending NSV-04',
+    'admin.preview.noticeTitle': 'Draft Snapshot Preview Is Not Connected Yet',
+    'admin.preview.noticePrefix':
+        'Private preview routes will pair each draft page snapshot with published Global Settings, while Global Settings will have its own isolated preview route. Until ',
+    'admin.preview.noticeSuffix':
+        ' is implemented in NSV-04/NSV-05, you can still inspect the current live public pages below.',
+    'admin.preview.cardTitle': ':page Draft Preview',
+    'admin.preview.pendingNsv04': 'Pending NSV-04',
+    'admin.preview.pendingNsv05': 'Pending NSV-05',
+    'admin.preview.cardDescPrefix': 'Combines draft ',
+    'admin.preview.cardDescMiddle': ' snapshot with published ',
+    'admin.preview.cardDescSuffix': ' behind admin authentication.',
+    'admin.preview.openDraftPreview': 'Open Draft Preview',
+    'admin.preview.openLivePath': 'Open Live (:path)',
+    'admin.preview.settingsTitle': 'Global Settings Preview',
+    'admin.preview.settingsDescPrefix':
+        'Dedicated private preview pairing draft ',
+    'admin.preview.settingsDescSuffix':
+        ' (branding, contact, map, social links) with published public page content.',
+    'admin.preview.openSettingsPreview': 'Open Settings Preview',
+    'admin.preview.documentLabel': 'Document:',
+
+    // Admin Pages: Activity
+    'admin.activity.title': 'Activity',
+    'admin.activity.description':
+        'Reserved workspace for future operational activity tracking. Audit logging is intentionally deferred outside CMS v1 core delivery.',
+    'admin.activity.badge': 'Deferred · Future Phase',
+    'admin.activity.searchPlaceholder': 'Search activity events...',
+    'admin.activity.countLabel': '0 recorded events',
+    'admin.activity.filter.publishing': 'Publishing',
+    'admin.activity.filter.drafts': 'Draft Saves',
+    'admin.activity.filter.settings': 'Settings',
+    'admin.activity.col.timestamp': 'Timestamp',
+    'admin.activity.col.actor': 'Admin',
+    'admin.activity.col.action': 'Event',
+    'admin.activity.col.resource': 'Target',
+    'admin.activity.col.status': 'Outcome',
+    'admin.activity.emptyBadge': 'Not Implemented in CMS v1',
+    'admin.activity.emptyTitle':
+        'Activity logging is scheduled for future development',
+    'admin.activity.emptyDesc':
+        'This module shell is reserved in the navigation architecture so future audit trails can be integrated without changing the admin layout.',
+
+    // Admin Pages: Users
+    'admin.users.title': 'Users',
+    'admin.users.description':
+        'Read-only overview of developer-provisioned administrator accounts. Nusavera CMS uses a single admin role with no public registration, multi-role RBAC, or user CRUD.',
+    'admin.users.badge': 'Single Admin Role · No User CRUD',
+    'admin.users.manageMyAccount': 'Manage My Account',
+    'admin.users.policyTitle': 'Developer-Provisioned Access Only',
+    'admin.users.policyDesc':
+        'New administrator accounts are provisioned via Artisan seeder locally or controlled deployment procedures. Self-service account deletion is disabled; you can update your profile, password, 2FA, and passkeys through Account Settings.',
+    'admin.users.searchPlaceholder': 'Search administrator accounts...',
+    'admin.users.countSingle': ':count administrator',
+    'admin.users.countPlural': ':count administrators',
+    'admin.users.filter.role': 'Role: Admin',
+    'admin.users.filter.regOff': 'Public Registration: Off',
+    'admin.users.col.admin': 'Administrator',
+    'admin.users.col.role': 'Access Model',
+    'admin.users.col.verified': 'Verification',
+    'admin.users.col.created': 'Provisioned',
+    'admin.users.col.actions': 'Account',
+    'admin.users.roleAdmin': 'Administrator',
+    'admin.users.emptyTitle': 'No administrator accounts found',
+    'admin.users.emptyDesc':
+        'Provision an administrator account via the interactive AdminSeeder.',
+
+    // Admin Pages: SEO
+    'admin.seo.title': 'SEO',
+    'admin.seo.description':
+        'Manage basic per-page search metadata (meta title, meta description, and Open Graph image) for the three fixed public pages. Advanced sitemap and schema automation are deferred.',
+    'admin.seo.badge': 'Backend Pending · NSV-04',
+    'admin.seo.searchPlaceholder': 'Search page SEO entries...',
+    'admin.seo.countLabel': ':count fixed page metadata records',
+    'admin.seo.filter.basic': 'Basic Metadata v1',
+    'admin.seo.filter.sitemap': 'Sitemap: Deferred',
+    'admin.seo.col.page': 'Page',
+    'admin.seo.col.metaTitle': 'Meta Title',
+    'admin.seo.col.metaDesc': 'Meta Description',
+    'admin.seo.col.ogImage': 'OG Image',
+    'admin.seo.col.status': 'Status',
+    'admin.seo.col.actions': 'Actions',
+    'admin.seo.notConnectedYet': 'Not connected yet',
+    'admin.seo.mediaSlot': 'Media Library slot',
+    'admin.seo.pendingNsv04': 'Pending NSV-04',
+    'admin.seo.editMetadata': 'Edit Metadata',
+    'admin.seo.selectRow': 'Select :page SEO',
+
+    // Admin Pages: Global Settings
+    'admin.settings.title': 'Global Settings',
+    'admin.settings.description':
+        'Structured configuration for the site_settings CMS document with draft, isolated preview, and atomic publish support. Public navigation routes remain fixed.',
+    'admin.settings.badge': 'Backend Pending · NSV-05',
+    'admin.settings.saveDraftPending': 'Save Draft (NSV-05)',
+    'admin.settings.navPolicyTitle': 'Fixed Public Navigation Policy',
+    'admin.settings.navPolicyPrefix': 'Public navigation routes (',
+    'admin.settings.navPolicySuffix':
+        ') are intentionally fixed in CMS v1 and cannot be created or deleted dynamically.',
+    'admin.settings.schemaKey': 'Schema key:',
+    'admin.settings.pendingNsv05': 'Pending NSV-05',
+    'admin.settings.plannedFields': 'Planned Fields',
+    'admin.settings.group.branding.title': 'Branding & Identity',
+    'admin.settings.group.branding.desc':
+        'Site name, tagline, header logo reference from Media Library, and copyright notice.',
+    'admin.settings.group.contact.title': 'Public Contact Information',
+    'admin.settings.group.contact.desc':
+        'Primary email, phone display label, tel URI, and company address displayed across header, contact card, and footer.',
+    'admin.settings.group.map.title': 'Interactive Map Coordinates',
+    'admin.settings.group.map.desc':
+        'Latitude, longitude, zoom level, and marker popup label rendered on the Contact page Leaflet map.',
+    'admin.settings.group.social.title': 'Social Media Links',
+    'admin.settings.group.social.desc':
+        'Ordered repeatable list of allowlisted social profiles with visibility toggle for the public left rail.',
+
+    // Auth Layout & Shared
+    'auth.footerNote': 'Restricted to Nusavera Teknologi administrators.',
+    'auth.privateAccessBadge': 'Private Admin Portal',
+
+    // Auth: Login
+    'auth.login.headTitle': 'Log in',
+    'auth.login.title': 'Sign in to Nusavera CMS',
+    'auth.login.description':
+        'Enter your administrator credentials to manage the Nusavera company profile.',
+    'auth.login.emailLabel': 'Email address',
+    'auth.login.emailPlaceholder': 'admin@nusaverateknologi.com',
+    'auth.login.passwordLabel': 'Password',
+    'auth.login.passwordPlaceholder': 'Enter your password',
+    'auth.login.forgotPassword': 'Forgot password?',
+    'auth.login.rememberMe': 'Remember me on this device',
+    'auth.login.submit': 'Log in',
+    'auth.login.noPublicRegistration':
+        'Public registration is disabled. Contact the system maintainer if you need access.',
+
+    // Auth: Forgot Password
+    'auth.forgotPassword.headTitle': 'Forgot password',
+    'auth.forgotPassword.title': 'Reset your password',
+    'auth.forgotPassword.description':
+        'Enter your administrator email to receive a password reset link.',
+    'auth.forgotPassword.emailLabel': 'Email address',
+    'auth.forgotPassword.emailPlaceholder': 'admin@nusaverateknologi.com',
+    'auth.forgotPassword.submit': 'Email password reset link',
+    'auth.forgotPassword.backPrompt': 'Remember your password?',
+    'auth.forgotPassword.backToLogin': 'Return to log in',
+
+    // Auth: Reset Password
+    'auth.resetPassword.headTitle': 'Reset password',
+    'auth.resetPassword.title': 'Set a new password',
+    'auth.resetPassword.description':
+        'Please enter a strong new password for your administrator account.',
+    'auth.resetPassword.emailLabel': 'Email address',
+    'auth.resetPassword.passwordLabel': 'New password',
+    'auth.resetPassword.passwordPlaceholder': 'Enter new password',
+    'auth.resetPassword.confirmPasswordLabel': 'Confirm password',
+    'auth.resetPassword.confirmPasswordPlaceholder': 'Repeat new password',
+    'auth.resetPassword.submit': 'Reset password',
+
+    // Auth: Verify Email
+    'auth.verifyEmail.headTitle': 'Email verification',
+    'auth.verifyEmail.title': 'Verify your email',
+    'auth.verifyEmail.description':
+        'Please verify your email address by clicking the link we just emailed to you.',
+    'auth.verifyEmail.sentNotice':
+        'A new verification link has been sent to your account email address.',
+    'auth.verifyEmail.resendButton': 'Resend verification email',
+    'auth.verifyEmail.logout': 'Log out',
+
+    // Auth: Confirm Password
+    'auth.confirmPassword.headTitle': 'Confirm password',
+    'auth.confirmPassword.title': 'Confirm your password',
+    'auth.confirmPassword.description':
+        'This is a protected area. Please confirm your password before continuing.',
+    'auth.confirmPassword.passwordLabel': 'Password',
+    'auth.confirmPassword.passwordPlaceholder': 'Enter your password',
+    'auth.confirmPassword.submit': 'Confirm password',
+
+    // Auth: Two-Factor Challenge
+    'auth.twoFactor.headTitle': 'Two-Factor Authentication',
+    'auth.twoFactor.codeTitle': 'Authentication Code',
+    'auth.twoFactor.codeDescription':
+        'Enter the 6-digit authentication code provided by your authenticator application.',
+    'auth.twoFactor.codeToggle': 'login using a recovery code',
+    'auth.twoFactor.recoveryTitle': 'Recovery Code',
+    'auth.twoFactor.recoveryDescription':
+        'Confirm access to your account by entering one of your emergency recovery codes.',
+    'auth.twoFactor.recoveryToggle': 'login using an authentication code',
+    'auth.twoFactor.recoveryPlaceholder': 'Enter recovery code',
+    'auth.twoFactor.submit': 'Verify & Continue',
+    'auth.twoFactor.orPrefix': 'or you can',
+
+    // Auth: Passkey Verify
+    'auth.passkey.signInWithPasskey': 'Sign in with a passkey',
+    'auth.passkey.authenticating': 'Authenticating...',
+    'auth.passkey.orEmail': 'Or continue with email',
+    'auth.passkey.confirmLabel': 'Confirm with passkey',
+    'auth.passkey.confirming': 'Confirming...',
+    'auth.passkey.orPassword': 'Or confirm with password',
+
+    // Settings Layout
+    'settings.layout.title': 'Account Settings',
+    'settings.layout.description':
+        'Manage your administrator profile, authentication security, and interface appearance.',
+    'settings.layout.navAria': 'Account settings navigation',
+
+    // Settings: Profile
+    'settings.profile.headTitle': 'Profile settings',
+    'settings.profile.heading': 'Profile information',
+    'settings.profile.description':
+        'Update your administrator display name and email address.',
+    'settings.profile.nameLabel': 'Full name',
+    'settings.profile.namePlaceholder': 'Administrator name',
+    'settings.profile.emailLabel': 'Email address',
+    'settings.profile.emailPlaceholder': 'admin@nusaverateknologi.com',
+    'settings.profile.unverifiedNotice': 'Your email address is unverified.',
+    'settings.profile.resendVerification':
+        'Click here to resend the verification email.',
+    'settings.profile.verificationSent':
+        'A new verification link has been sent to your email address.',
+    'settings.profile.save': 'Save changes',
+    'settings.profile.saved': 'Changes saved',
+    'settings.profile.deletionDisabledTitle': 'Account deletion is disabled',
+    'settings.profile.deletionDisabledDesc':
+        'To protect Nusavera CMS access, self-service administrator account deletion is disabled. Contact the system maintainer for account management.',
+
+    // Settings: Security
+    'settings.security.headTitle': 'Security settings',
+    'settings.security.passwordHeading': 'Update password',
+    'settings.security.passwordDescription':
+        'Ensure your administrator account uses a long, random password to stay secure.',
+    'settings.security.currentPassword': 'Current password',
+    'settings.security.currentPasswordPlaceholder': 'Current password',
+    'settings.security.newPassword': 'New password',
+    'settings.security.newPasswordPlaceholder': 'New password',
+    'settings.security.confirmPassword': 'Confirm password',
+    'settings.security.confirmPasswordPlaceholder': 'Confirm new password',
+    'settings.security.savePassword': 'Save password',
+
+    // Settings: Two-Factor Authentication
+    'settings.twoFactor.heading': 'Two-Factor Authentication',
+    'settings.twoFactor.description':
+        'Add an extra layer of protection using a TOTP authenticator application.',
+    'settings.twoFactor.enabledNotice':
+        'With two-factor authentication enabled, you will be prompted for a secure, random PIN from your authenticator app during login.',
+    'settings.twoFactor.disabledNotice':
+        'Enable two-factor authentication to protect your account with temporary codes from an authenticator app.',
+    'settings.twoFactor.enable': 'Enable 2FA',
+    'settings.twoFactor.continueSetup': 'Continue Setup',
+    'settings.twoFactor.disable': 'Disable 2FA',
+    'settings.twoFactor.modal.verifyTitle': 'Verify Authentication Code',
+    'settings.twoFactor.modal.verifyDesc':
+        'Enter the 6-digit code from your authenticator app.',
+    'settings.twoFactor.modal.enabledTitle':
+        'Two-Factor Authentication Enabled',
+    'settings.twoFactor.modal.enabledDesc':
+        'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
+    'settings.twoFactor.modal.enableTitle': 'Enable Two-Factor Authentication',
+    'settings.twoFactor.modal.enableDesc':
+        'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.',
+    'settings.twoFactor.modal.manualDivider': 'or, enter the code manually',
+    'settings.twoFactor.modal.copyAria': 'Copy setup key',
+    'settings.twoFactor.recovery.title': '2FA Recovery Codes',
+    'settings.twoFactor.recovery.description':
+        'Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.',
+    'settings.twoFactor.recovery.view': 'View Recovery Codes',
+    'settings.twoFactor.recovery.hide': 'Hide Recovery Codes',
+    'settings.twoFactor.recovery.regenerate': 'Regenerate Codes',
+    'settings.twoFactor.recovery.hint':
+        'Each recovery code can be used once to access your account. Click Regenerate Codes if you need a new set.',
+    'settings.twoFactor.recovery.listAria': 'Recovery codes',
+    'settings.twoFactor.recovery.loadingAria': 'Loading recovery codes',
+
+    // Settings: Passkeys
+    'settings.passkeys.heading': 'Passkeys',
+    'settings.passkeys.description':
+        'Sign in faster without typing a password using device biometrics or a security key.',
+    'settings.passkeys.emptyTitle': 'No passkeys registered',
+    'settings.passkeys.emptyDesc':
+        'Add a passkey to sign in securely with your device.',
+    'settings.passkeys.unsupported':
+        'Passkeys are not supported in this browser.',
+    'settings.passkeys.addButton': 'Add passkey',
+    'settings.passkeys.nameLabel': 'Passkey name',
+    'settings.passkeys.namePlaceholder': 'e.g., Work Laptop, iPhone',
+    'settings.passkeys.nameHelp':
+        'A name helps you identify this passkey later.',
+    'settings.passkeys.registerButton': 'Register passkey',
+    'settings.passkeys.registering': 'Registering...',
+    'settings.passkeys.added': 'Added :date',
+    'settings.passkeys.lastUsed': 'Last used :date',
+    'settings.passkeys.removeSrOnly': 'Remove passkey',
+    'settings.passkeys.removeTitle': 'Remove passkey',
+    'settings.passkeys.removeDesc':
+        'Are you sure you want to remove the ":name" passkey? You will no longer be able to use it to sign in.',
+    'settings.passkeys.removeConfirm': 'Remove passkey',
+    'settings.passkeys.removing': 'Removing...',
+
+    // Settings: Appearance
+    'settings.appearance.headTitle': 'Appearance settings',
+    'settings.appearance.heading': 'Appearance settings',
+    'settings.appearance.description':
+        'Choose light, dark, or system theme mode for the Nusavera Admin Panel.',
+    'settings.appearance.light': 'Light',
+    'settings.appearance.dark': 'Dark',
+    'settings.appearance.system': 'System',
+    'settings.appearance.note':
+        'Theme preferences apply only to the Admin Panel and authentication pages. The Public Website preserves its official dark aesthetic.',
+};
+
+const dictionaries: Record<AdminLocale, Record<AdminTranslationKey, string>> = {
+    id,
+    en,
+};
+
+export function normalizeAdminLocale(value: unknown): AdminLocale {
+    return value === 'en' ? 'en' : 'id';
+}
+
+export function translateAdmin(
+    locale: AdminLocale,
+    key: AdminTranslationKey,
+    params?: Record<string, string | number>,
+): string {
+    const template = dictionaries[locale][key] ?? dictionaries.id[key] ?? key;
+
+    if (!params) {
+        return template;
+    }
+
+    return Object.entries(params).reduce(
+        (result, [paramKey, paramValue]) =>
+            result.replaceAll(`:${paramKey}`, String(paramValue)),
+        template,
+    );
+}
+
+export function getFixedPageTranslationKeys(pageKey: string): {
+    titleKey: AdminTranslationKey;
+    summaryKey: AdminTranslationKey;
+} | null {
+    switch (pageKey) {
+        case 'home':
+            return {
+                titleKey: 'fixedPages.home.title',
+                summaryKey: 'fixedPages.home.summary',
+            };
+        case 'about':
+            return {
+                titleKey: 'fixedPages.about.title',
+                summaryKey: 'fixedPages.about.summary',
+            };
+        case 'contact':
+            return {
+                titleKey: 'fixedPages.contact.title',
+                summaryKey: 'fixedPages.contact.summary',
+            };
+        default:
+            return null;
+    }
+}
+
+export function useAdminI18n() {
+    const page = usePage();
+    const locale = normalizeAdminLocale(page.props.locale);
+    const [isSwitching, setIsSwitching] = useState(false);
+
+    useEffect(() => {
+        if (typeof document !== 'undefined') {
+            document.documentElement.lang = locale;
+        }
+    }, [locale]);
+
+    const t = useCallback(
+        (
+            key: AdminTranslationKey,
+            params?: Record<string, string | number>,
+        ): string => translateAdmin(locale, key, params),
+        [locale],
+    );
+
+    const setLocale = useCallback(
+        (nextLocale: AdminLocale) => {
+            if (nextLocale === locale || isSwitching) {
+                return;
+            }
+
+            setIsSwitching(true);
+
+            router.post(
+                updateLocale.url(),
+                { locale: nextLocale },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onFinish: () => {
+                        setIsSwitching(false);
+                    },
+                },
+            );
+        },
+        [isSwitching, locale],
+    );
+
+    return {
+        locale,
+        dateLocale: locale === 'en' ? 'en-US' : 'id-ID',
+        t,
+        setLocale,
+        isSwitching,
+    };
+}

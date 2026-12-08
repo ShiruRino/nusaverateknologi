@@ -10,6 +10,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import type { Passkey } from '@/types/auth';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export default function PasskeyItem({ passkey, onDelete }: Props) {
+    const { t } = useAdminI18n();
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleDelete = () => {
@@ -26,10 +28,10 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
     };
 
     return (
-        <div className="flex items-center justify-between border-b p-4 last:border-b-0">
+        <div className="flex items-center justify-between border-b border-border/70 p-4 last:border-b-0">
             <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                    <KeyRound className="h-5 w-5 text-muted-foreground" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                    <KeyRound className="h-5 w-5" />
                 </div>
                 <div className="space-y-1">
                     <div className="flex items-center gap-2.5">
@@ -42,14 +44,18 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                             </span>
                         )}
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                        Added {passkey.created_at_diff}
+                    <p className="text-xs text-muted-foreground">
+                        {t('settings.passkeys.added', {
+                            date: passkey.created_at_diff,
+                        })}
                         {passkey.last_used_at_diff && (
                             <>
                                 <span className="mx-1 text-muted-foreground/50">
                                     /
                                 </span>
-                                Last used {passkey.last_used_at_diff}
+                                {t('settings.passkeys.lastUsed', {
+                                    date: passkey.last_used_at_diff,
+                                })}
                             </>
                         )}
                     </p>
@@ -61,29 +67,38 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
                     >
                         <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove</span>
+                        <span className="sr-only">
+                            {t('settings.passkeys.removeSrOnly')}
+                        </span>
                     </Button>
                 </DialogTrigger>
-                <DialogContent>
-                    <DialogTitle>Remove passkey</DialogTitle>
+                <DialogContent className="rounded-2xl">
+                    <DialogTitle>
+                        {t('settings.passkeys.removeTitle')}
+                    </DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to remove the "{passkey.name}"
-                        passkey? You will no longer be able to use it to sign
-                        in.
+                        {t('settings.passkeys.removeDesc', {
+                            name: passkey.name,
+                        })}
                     </DialogDescription>
                     <DialogFooter className="gap-2">
                         <DialogClose asChild>
-                            <Button variant="secondary">Cancel</Button>
+                            <Button variant="secondary" className="rounded-xl">
+                                {t('common.cancel')}
+                            </Button>
                         </DialogClose>
                         <Button
                             variant="destructive"
+                            className="rounded-xl"
                             onClick={handleDelete}
                             disabled={isDeleting}
                         >
-                            {isDeleting ? 'Removing...' : 'Remove passkey'}
+                            {isDeleting
+                                ? t('settings.passkeys.removing')
+                                : t('settings.passkeys.removeConfirm')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

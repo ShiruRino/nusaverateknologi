@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AdminStatCard } from '@/components/admin/admin-stat-card';
 import { AdminStatusBadge } from '@/components/admin/admin-status-badge';
+import { getFixedPageTranslationKeys, useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard, home } from '@/routes';
 import { index as inquiriesIndex } from '@/routes/admin/inquiries';
 import { index as mediaIndex } from '@/routes/admin/media';
@@ -34,10 +35,11 @@ export default function Dashboard({
     fixedPages,
 }: DashboardProps) {
     const { auth } = usePage().props;
+    const { dateLocale, t } = useAdminI18n();
     const displayName = auth?.user?.name?.trim() || 'Admin';
     const firstName = displayName.split(/\s+/)[0] || displayName;
 
-    const todayLabel = new Intl.DateTimeFormat('en-US', {
+    const todayLabel = new Intl.DateTimeFormat(dateLocale, {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
@@ -46,29 +48,29 @@ export default function Dashboard({
 
     const quickActions = [
         {
-            title: 'Manage Pages',
-            description: 'Review fixed Home, About, and Contact shells',
+            title: t('dashboard.quickActions.managePages.title'),
+            description: t('dashboard.quickActions.managePages.desc'),
             href: pagesIndex(),
             icon: FileText,
             external: false,
         },
         {
-            title: 'Media Library',
-            description: 'Centralized private media workspace',
+            title: t('dashboard.quickActions.media.title'),
+            description: t('dashboard.quickActions.media.desc'),
             href: mediaIndex(),
             icon: Image,
             external: false,
         },
         {
-            title: 'View Public Website',
-            description: 'Open live public company profile in a new tab',
+            title: t('dashboard.quickActions.publicSite.title'),
+            description: t('dashboard.quickActions.publicSite.desc'),
             href: home.url(),
             icon: Globe,
             external: true,
         },
         {
-            title: 'Global Settings',
-            description: 'Branding, contact, map, and social configuration',
+            title: t('dashboard.quickActions.settings.title'),
+            description: t('dashboard.quickActions.settings.desc'),
             href: settingsIndex(),
             icon: SlidersHorizontal,
             external: false,
@@ -77,19 +79,17 @@ export default function Dashboard({
 
     return (
         <>
-            <Head title="Dashboard" />
+            <Head title={t('nav.dashboard')} />
 
             <div className="flex flex-1 flex-col gap-6">
                 {/* Welcome area */}
                 <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div className="space-y-1.5">
                         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[30px]">
-                            Welcome back, {firstName}!
+                            {t('dashboard.welcome', { name: firstName })}
                         </h1>
                         <p className="max-w-2xl text-sm text-muted-foreground">
-                            Manage Nusavera Teknologi&apos;s company profile
-                            pages, media assets, global settings, and incoming
-                            inquiries from one workspace.
+                            {t('dashboard.subtitle')}
                         </p>
                     </div>
 
@@ -105,10 +105,13 @@ export default function Dashboard({
                         >
                             <Users className="size-3.5 shrink-0 text-brand-primary" />
                             <span>
-                                {adminUsersCount}{' '}
                                 {adminUsersCount === 1
-                                    ? 'Admin Account'
-                                    : 'Admin Accounts'}
+                                    ? t('dashboard.adminCountSingle', {
+                                          count: adminUsersCount,
+                                      })
+                                    : t('dashboard.adminCountPlural', {
+                                          count: adminUsersCount,
+                                      })}
                             </span>
                         </Link>
                     </div>
@@ -119,42 +122,42 @@ export default function Dashboard({
                     <div className="grid gap-4 sm:grid-cols-2 xl:col-span-7">
                         <AdminStatCard
                             featured
-                            label="Website Pages"
+                            label={t('dashboard.stat.pages.label')}
                             value={fixedPages.length}
-                            badgeLabel="Fixed v1"
-                            caption="Home, About, and Contact public routes are active and structured."
+                            badgeLabel={t('common.fixedV1')}
+                            caption={t('dashboard.stat.pages.caption')}
                             href={pagesIndex()}
-                            hrefLabel="Manage website pages"
+                            hrefLabel={t('dashboard.stat.pages.hrefLabel')}
                         />
 
                         <AdminStatCard
-                            label="Draft Content"
+                            label={t('dashboard.stat.draft.label')}
                             value="—"
-                            badgeLabel="Not connected"
+                            badgeLabel={t('common.notConnected')}
                             badgeTone="pending"
-                            caption="Draft & published snapshot storage will connect in NSV-04."
+                            caption={t('dashboard.stat.draft.caption')}
                             href={previewIndex()}
-                            hrefLabel="Open preview workspace"
+                            hrefLabel={t('dashboard.stat.draft.hrefLabel')}
                         />
 
                         <AdminStatCard
-                            label="New Inquiries"
+                            label={t('dashboard.stat.inquiries.label')}
                             value="—"
-                            badgeLabel="Not connected"
+                            badgeLabel={t('common.notConnected')}
                             badgeTone="pending"
-                            caption="Contact inquiry inbox persistence will connect in NSV-05."
+                            caption={t('dashboard.stat.inquiries.caption')}
                             href={inquiriesIndex()}
-                            hrefLabel="Open contact inquiries"
+                            hrefLabel={t('dashboard.stat.inquiries.hrefLabel')}
                         />
 
                         <AdminStatCard
-                            label="Media Assets"
+                            label={t('dashboard.stat.media.label')}
                             value="—"
-                            badgeLabel="Not connected"
+                            badgeLabel={t('common.notConnected')}
                             badgeTone="pending"
-                            caption="Centralized private media library will connect in NSV-04."
+                            caption={t('dashboard.stat.media.caption')}
                             href={mediaIndex()}
-                            hrefLabel="Open media library"
+                            hrefLabel={t('dashboard.stat.media.hrefLabel')}
                         />
                     </div>
 
@@ -164,22 +167,21 @@ export default function Dashboard({
                             <div className="space-y-1">
                                 <div className="flex items-center gap-2">
                                     <h2 className="text-base font-semibold text-foreground">
-                                        Website Overview
+                                        {t('dashboard.overview.title')}
                                     </h2>
                                     <AdminStatusBadge tone="brand">
-                                        3 Fixed Pages
+                                        {t('dashboard.overview.badge')}
                                     </AdminStatusBadge>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                    Public routes currently served from static
-                                    development fixtures until NSV-04.
+                                    {t('dashboard.overview.description')}
                                 </p>
                             </div>
 
                             <Link
                                 href={pagesIndex()}
                                 prefetch
-                                aria-label="Go to Pages module"
+                                aria-label={t('dashboard.overview.goToPages')}
                                 className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground transition-transform hover:-translate-y-0.5"
                             >
                                 <ArrowUpRight className="size-4" />
@@ -187,51 +189,65 @@ export default function Dashboard({
                         </div>
 
                         <div className="mt-5 flex flex-1 flex-col justify-between divide-y divide-border/70">
-                            {fixedPages.map((page) => (
-                                <div
-                                    key={page.key}
-                                    className="flex flex-1 flex-col justify-center gap-3 py-3.5 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                                >
-                                    <div className="min-w-0 space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-sm font-semibold text-foreground">
-                                                {page.title}
-                                            </span>
-                                            <code className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                                                {page.path}
-                                            </code>
-                                        </div>
-                                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                            <Layers className="size-3 shrink-0 text-brand-primary" />
-                                            <span>
-                                                Essential section:{' '}
-                                                <span className="font-medium text-foreground/85">
-                                                    {page.essential_section}
-                                                </span>
-                                            </span>
-                                        </p>
-                                    </div>
+                            {fixedPages.map((page) => {
+                                const pageKeys = getFixedPageTranslationKeys(
+                                    page.key,
+                                );
+                                const localizedTitle = pageKeys
+                                    ? t(pageKeys.titleKey)
+                                    : page.title;
 
-                                    <div className="flex shrink-0 items-center gap-2">
-                                        <Link
-                                            href={pagesIndex()}
-                                            prefetch
-                                            className="inline-flex h-8 items-center gap-1 rounded-full border border-border/80 bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-brand-primary/50 hover:text-brand-secondary dark:hover:text-brand-primary"
-                                        >
-                                            Manage
-                                        </Link>
-                                        <a
-                                            href={page.path}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label={`View public ${page.title} page`}
-                                            className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-background text-muted-foreground transition-colors hover:border-brand-primary/50 hover:text-foreground"
-                                        >
-                                            <ExternalLink className="size-3.5" />
-                                        </a>
+                                return (
+                                    <div
+                                        key={page.key}
+                                        className="flex flex-1 flex-col justify-center gap-3 py-3.5 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                        <div className="min-w-0 space-y-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="text-sm font-semibold text-foreground">
+                                                    {localizedTitle}
+                                                </span>
+                                                <code className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                                    {page.path}
+                                                </code>
+                                            </div>
+                                            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                                <Layers className="size-3 shrink-0 text-brand-primary" />
+                                                <span>
+                                                    {t(
+                                                        'dashboard.overview.essentialSection',
+                                                    )}{' '}
+                                                    <span className="font-medium text-foreground/85">
+                                                        {page.essential_section}
+                                                    </span>
+                                                </span>
+                                            </p>
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-2">
+                                            <Link
+                                                href={pagesIndex()}
+                                                prefetch
+                                                className="inline-flex h-8 items-center gap-1 rounded-full border border-border/80 bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-brand-primary/50 hover:text-brand-secondary dark:hover:text-brand-primary"
+                                            >
+                                                {t('common.manage')}
+                                            </Link>
+                                            <a
+                                                href={page.path}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={t(
+                                                    'dashboard.overview.viewPublicPage',
+                                                    { page: localizedTitle },
+                                                )}
+                                                className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-background text-muted-foreground transition-colors hover:border-brand-primary/50 hover:text-foreground"
+                                            >
+                                                <ExternalLink className="size-3.5" />
+                                            </a>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 </section>
@@ -244,22 +260,21 @@ export default function Dashboard({
                             <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <h2 className="text-base font-semibold text-foreground">
-                                        Recent Inquiries
+                                        {t('dashboard.inquiries.title')}
                                     </h2>
                                     <AdminStatusBadge tone="pending">
-                                        Backend Pending · NSV-05
+                                        {t('dashboard.inquiries.badge')}
                                     </AdminStatusBadge>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                    Incoming messages submitted through the
-                                    public Contact page will appear here.
+                                    {t('dashboard.inquiries.description')}
                                 </p>
                             </div>
 
                             <Link
                                 href={inquiriesIndex()}
                                 prefetch
-                                aria-label="View Contact Inquiries module"
+                                aria-label={t('dashboard.inquiries.viewModule')}
                                 className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted/85 text-foreground transition-transform hover:-translate-y-0.5 hover:bg-brand-primary/15 hover:text-brand-secondary dark:hover:text-brand-primary"
                             >
                                 <ArrowUpRight className="size-4" />
@@ -271,12 +286,12 @@ export default function Dashboard({
                                 <Inbox className="size-5" />
                             </div>
                             <h3 className="mt-3 text-sm font-semibold text-foreground">
-                                Inquiry database is not connected yet
+                                {t('dashboard.inquiries.emptyTitle')}
                             </h3>
                             <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
-                                Storage for <code>contact_inquiries</code> and
-                                inbox status filters (New, Read, Contacted,
-                                Archived) will be activated during NSV-05.
+                                {t('dashboard.inquiries.emptyDescPrefix')}
+                                <code>contact_inquiries</code>
+                                {t('dashboard.inquiries.emptyDescSuffix')}
                             </p>
                             <Link
                                 href={inquiriesIndex()}
@@ -284,7 +299,7 @@ export default function Dashboard({
                                 className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-brand-primary/50 hover:text-brand-secondary dark:hover:text-brand-primary"
                             >
                                 <Mail className="size-3.5 text-brand-primary" />
-                                Inspect Inquiries Shell
+                                {t('dashboard.inquiries.inspectShell')}
                             </Link>
                         </div>
                     </div>
@@ -294,11 +309,10 @@ export default function Dashboard({
                         <div className="flex items-start justify-between gap-3">
                             <div className="space-y-1">
                                 <h2 className="text-base font-semibold text-foreground">
-                                    Quick Actions
+                                    {t('dashboard.quickActions.title')}
                                 </h2>
                                 <p className="text-xs text-muted-foreground">
-                                    Direct shortcuts to core CMS workspace areas
-                                    and the live site.
+                                    {t('dashboard.quickActions.description')}
                                 </p>
                             </div>
                             <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -368,6 +382,7 @@ Dashboard.layout = {
     breadcrumbs: [
         {
             title: 'Dashboard',
+            titleKey: 'nav.dashboard' as const,
             href: dashboard(),
         },
     ],

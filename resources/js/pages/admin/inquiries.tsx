@@ -5,51 +5,58 @@ import {
     AdminTableShell,
     type AdminTableColumn,
 } from '@/components/admin/admin-table-shell';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard } from '@/routes';
 import { index as inquiriesIndex } from '@/routes/admin/inquiries';
 
-const columns: AdminTableColumn[] = [
-    { key: 'sender', label: 'Sender' },
-    { key: 'email', label: 'Email' },
-    { key: 'message', label: 'Message' },
-    { key: 'status', label: 'Status' },
-    { key: 'received', label: 'Received' },
-    { key: 'actions', label: 'Actions', align: 'right' },
-];
-
-const statusStrips = [
-    {
-        label: 'New',
-        accent: 'bg-gradient-to-r from-[#083d8e] to-[#3b82f6]',
-        caption: 'Unread submissions',
-    },
-    {
-        label: 'Read',
-        accent: 'bg-gradient-to-r from-amber-500 to-amber-400',
-        caption: 'Reviewed by admin',
-    },
-    {
-        label: 'Contacted',
-        accent: 'bg-gradient-to-r from-[#0eb4ad] to-[#2dd4bf]',
-        caption: 'Followed up directly',
-    },
-    {
-        label: 'Archived',
-        accent: 'bg-gradient-to-r from-slate-500 to-slate-400',
-        caption: 'Closed threads',
-    },
-];
-
 export default function AdminInquiries() {
+    const { t } = useAdminI18n();
+
+    const columns: AdminTableColumn[] = [
+        { key: 'sender', label: t('admin.inquiries.col.sender') },
+        { key: 'email', label: t('admin.inquiries.col.email') },
+        { key: 'message', label: t('admin.inquiries.col.message') },
+        { key: 'status', label: t('admin.inquiries.col.status') },
+        { key: 'received', label: t('admin.inquiries.col.received') },
+        {
+            key: 'actions',
+            label: t('admin.inquiries.col.actions'),
+            align: 'right',
+        },
+    ];
+
+    const statusStrips = [
+        {
+            label: t('admin.inquiries.strip.new'),
+            accent: 'bg-gradient-to-r from-[#083d8e] to-[#3b82f6]',
+            caption: t('admin.inquiries.strip.newCaption'),
+        },
+        {
+            label: t('admin.inquiries.strip.read'),
+            accent: 'bg-gradient-to-r from-amber-500 to-amber-400',
+            caption: t('admin.inquiries.strip.readCaption'),
+        },
+        {
+            label: t('admin.inquiries.strip.contacted'),
+            accent: 'bg-gradient-to-r from-[#0eb4ad] to-[#2dd4bf]',
+            caption: t('admin.inquiries.strip.contactedCaption'),
+        },
+        {
+            label: t('admin.inquiries.strip.archived'),
+            accent: 'bg-gradient-to-r from-slate-500 to-slate-400',
+            caption: t('admin.inquiries.strip.archivedCaption'),
+        },
+    ];
+
     return (
         <>
-            <Head title="Contact Inquiries" />
+            <Head title={t('admin.inquiries.title')} />
 
             <div className="flex flex-1 flex-col gap-6">
                 <AdminPageHeader
-                    title="Contact Inquiries"
-                    description="Review and triage visitor messages submitted through the public Contact page. Inquiries are persisted in the database without SMTP forwarding in CMS v1."
-                    statusLabel="Backend Pending · NSV-05"
+                    title={t('admin.inquiries.title')}
+                    description={t('admin.inquiries.description')}
+                    statusLabel={t('admin.inquiries.badge')}
                     statusTone="pending"
                 />
 
@@ -78,16 +85,21 @@ export default function AdminInquiries() {
                 </section>
 
                 <AdminTableShell
-                    searchPlaceholder="Search inquiries..."
-                    countLabel="0 inquiries"
-                    filterChips={['New', 'Read', 'Contacted', 'Archived']}
-                    sortLabel="Sort: newest"
+                    searchPlaceholder={t('admin.inquiries.searchPlaceholder')}
+                    countLabel={t('admin.inquiries.countLabel')}
+                    filterChips={[
+                        t('admin.inquiries.strip.new'),
+                        t('admin.inquiries.strip.read'),
+                        t('admin.inquiries.strip.contacted'),
+                        t('admin.inquiries.strip.archived'),
+                    ]}
+                    sortLabel={t('table.sortNewest')}
                     columns={columns}
                     hasRows={false}
                     emptyIcon={Inbox}
-                    emptyBadge="Awaiting NSV-05 Backend"
-                    emptyTitle="Contact Inquiries inbox is not connected yet"
-                    emptyDescription="Database storage for contact_inquiries, rate-limited public form submissions, detail views, and status filtering will be activated in NSV-05."
+                    emptyBadge={t('admin.inquiries.emptyBadge')}
+                    emptyTitle={t('admin.inquiries.emptyTitle')}
+                    emptyDescription={t('admin.inquiries.emptyDesc')}
                 />
             </div>
         </>
@@ -96,7 +108,15 @@ export default function AdminInquiries() {
 
 AdminInquiries.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Contact Inquiries', href: inquiriesIndex() },
+        {
+            title: 'Dashboard',
+            titleKey: 'nav.dashboard' as const,
+            href: dashboard(),
+        },
+        {
+            title: 'Contact Inquiries',
+            titleKey: 'nav.inquiries' as const,
+            href: inquiriesIndex(),
+        },
     ],
 };

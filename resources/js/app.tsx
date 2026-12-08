@@ -6,10 +6,22 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Nusavera CMS';
+const rawAppName = import.meta.env.VITE_APP_NAME;
+const adminBrandTitle =
+    rawAppName && rawAppName !== 'Laravel' ? rawAppName : 'Nusavera CMS';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => {
+        if (!title) {
+            return adminBrandTitle;
+        }
+
+        if (title.includes('Nusavera')) {
+            return title;
+        }
+
+        return `${title} - ${adminBrandTitle}`;
+    },
     layout: (name) => {
         switch (true) {
             case name === 'welcome':

@@ -10,9 +10,11 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { store } from '@/routes/two-factor/login';
 
 export default function TwoFactorChallenge() {
+    const { t } = useAdminI18n();
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
     const [code, setCode] = useState<string>('');
 
@@ -23,20 +25,18 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Recovery code',
-                description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                title: t('auth.twoFactor.recoveryTitle'),
+                description: t('auth.twoFactor.recoveryDescription'),
+                toggleText: t('auth.twoFactor.recoveryToggle'),
             };
         }
 
         return {
-            title: 'Authentication code',
-            description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
+            title: t('auth.twoFactor.codeTitle'),
+            description: t('auth.twoFactor.codeDescription'),
+            toggleText: t('auth.twoFactor.codeToggle'),
         };
-    }, [showRecoveryInput]);
+    }, [showRecoveryInput, t]);
 
     setLayoutProps({
         title: authConfigContent.title,
@@ -51,7 +51,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title={t('auth.twoFactor.headTitle')} />
 
             <div className="space-y-6">
                 <Form
@@ -67,9 +67,12 @@ export default function TwoFactorChallenge() {
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder="Enter recovery code"
+                                        placeholder={t(
+                                            'auth.twoFactor.recoveryPlaceholder',
+                                        )}
                                         autoFocus={showRecoveryInput}
                                         required
+                                        className="h-10 rounded-xl"
                                     />
                                     <InputError
                                         message={errors.recovery_code}
@@ -106,17 +109,17 @@ export default function TwoFactorChallenge() {
 
                             <Button
                                 type="submit"
-                                className="w-full"
+                                className="h-10 w-full rounded-xl font-semibold"
                                 disabled={processing}
                             >
-                                Continue
+                                {t('auth.twoFactor.submit')}
                             </Button>
 
-                            <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
+                            <div className="border-t border-border/70 pt-4 text-center text-xs text-muted-foreground">
+                                <span>{t('auth.twoFactor.orPrefix')} </span>
                                 <button
                                     type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                    className="cursor-pointer font-medium text-brand-secondary underline decoration-brand-primary/40 underline-offset-4 transition-colors hover:text-brand-primary dark:text-brand-primary"
                                     onClick={() =>
                                         toggleRecoveryMode(clearErrors)
                                     }

@@ -1,0 +1,10 @@
+{
+    "The provided password does not match your current password.": "Kata sandi yang dimasukkan tidak cocok dengan kata sandi saat ini.",
+    "The provided password was incorrect.": "Kata sandi yang dimasukkan tidak benar.",
+    "The provided two factor authentication code was invalid.": "Kode autentikasi dua faktor yang dimasukkan tidak valid.",
+    "The provided two factor recovery code was invalid.": "Kode pemulihan dua faktor yang dimasukkan tidak valid.",
+    "A new verification link has been sent to the email address you provided during registration.": "Tautan verifikasi baru telah dikirim ke alamat email Anda.",
+    "We have emailed your password reset link.": "Tautan atur ulang kata sandi telah dikirim ke email Anda.",
+    "Your password has been reset.": "Kata sandi Anda telah berhasil diatur ulang.",
+    "Too Many Attempts.": "Terlalu banyak percobaan. Silakan coba lagi nanti."
+}

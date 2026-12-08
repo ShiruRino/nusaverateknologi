@@ -37,11 +37,13 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'name' => config('app.name', 'Nusavera CMS'),
+            'locale' => HandleLocale::resolveAdminLocale($request),
             'auth' => [
                 'user' => $request->user(),
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'sidebarOpen' => ! $request->hasCookie('sidebar_state') ||
+                $request->cookie('sidebar_state') === 'true',
         ];
     }
 }

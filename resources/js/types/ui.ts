@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { AdminTranslationKey } from '@/lib/admin-i18n';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 export type AppLayoutProps = {
@@ -17,5 +18,7 @@ export type AuthLayoutProps = {
     children?: ReactNode;
     name?: string;
     title?: string;
+    titleKey?: AdminTranslationKey;
     description?: string;
+    descriptionKey?: AdminTranslationKey;
 };

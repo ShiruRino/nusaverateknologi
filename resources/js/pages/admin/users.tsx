@@ -9,6 +9,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useInitials } from '@/hooks/use-initials';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard } from '@/routes';
 import { index as usersIndex } from '@/routes/admin/users';
 import { edit as profileEdit } from '@/routes/profile';
@@ -18,15 +19,7 @@ interface AdminUsersProps {
     admins: AdminUserSummary[];
 }
 
-const columns: AdminTableColumn[] = [
-    { key: 'admin', label: 'Administrator' },
-    { key: 'role', label: 'Access Model' },
-    { key: 'verified', label: 'Verification' },
-    { key: 'created', label: 'Provisioned' },
-    { key: 'actions', label: 'Account', align: 'right' },
-];
-
-function formatDate(iso: string | null): string {
+function formatDate(iso: string | null, dateLocale: string): string {
     if (!iso) {
         return '—';
     }
@@ -36,7 +29,7 @@ function formatDate(iso: string | null): string {
         return '—';
     }
 
-    return new Intl.DateTimeFormat('en-US', {
+    return new Intl.DateTimeFormat(dateLocale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -45,18 +38,27 @@ function formatDate(iso: string | null): string {
 
 export default function AdminUsers({ admins }: AdminUsersProps) {
     const { auth } = usePage().props;
+    const { dateLocale, t } = useAdminI18n();
     const getInitials = useInitials();
     const currentUserId = auth?.user?.id;
 
+    const columns: AdminTableColumn[] = [
+        { key: 'admin', label: t('admin.users.col.admin') },
+        { key: 'role', label: t('admin.users.col.role') },
+        { key: 'verified', label: t('admin.users.col.verified') },
+        { key: 'created', label: t('admin.users.col.created') },
+        { key: 'actions', label: t('admin.users.col.actions'), align: 'right' },
+    ];
+
     return (
         <>
-            <Head title="Users" />
+            <Head title={t('admin.users.title')} />
 
             <div className="flex flex-1 flex-col gap-6">
                 <AdminPageHeader
-                    title="Users"
-                    description="Read-only overview of developer-provisioned administrator accounts. Nusavera CMS uses a single admin role with no public registration, multi-role RBAC, or user CRUD."
-                    statusLabel="Single Admin Role · No User CRUD"
+                    title={t('admin.users.title')}
+                    description={t('admin.users.description')}
+                    statusLabel={t('admin.users.badge')}
                     statusTone="brand"
                     actions={
                         <Button
@@ -65,7 +67,7 @@ export default function AdminUsers({ admins }: AdminUsersProps) {
                         >
                             <Link href={profileEdit()} prefetch>
                                 <UserRoundCog className="size-3.5" />
-                                Manage My Account
+                                {t('admin.users.manageMyAccount')}
                             </Link>
                         </Button>
                     }
@@ -77,32 +79,41 @@ export default function AdminUsers({ admins }: AdminUsersProps) {
                     </span>
                     <div className="space-y-0.5">
                         <p className="text-sm font-semibold text-foreground">
-                            Developer-Provisioned Access Only
+                            {t('admin.users.policyTitle')}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                            New administrator accounts are provisioned via
-                            Artisan seeder locally or controlled deployment
-                            procedures. You can update your own profile,
-                            password, and two-factor authentication through
-                            Account Settings.
+                            {t('admin.users.policyDesc')}
                         </p>
                     </div>
                 </div>
 
                 <AdminTableShell
-                    searchPlaceholder="Search administrator accounts..."
-                    countLabel={`${admins.length} ${admins.length === 1 ? 'administrator' : 'administrators'}`}
-                    filterChips={['Role: Admin', 'Public Registration: Off']}
+                    searchPlaceholder={t('admin.users.searchPlaceholder')}
+                    countLabel={
+                        admins.length === 1
+                            ? t('admin.users.countSingle', {
+                                  count: admins.length,
+                              })
+                            : t('admin.users.countPlural', {
+                                  count: admins.length,
+                              })
+                    }
+                    filterChips={[
+                        t('admin.users.filter.role'),
+                        t('admin.users.filter.regOff'),
+                    ]}
                     columns={columns}
                     selectable={false}
                     hasRows={admins.length > 0}
                     emptyIcon={Users}
-                    emptyTitle="No administrator accounts found"
-                    emptyDescription="Provision an administrator account via the interactive AdminSeeder."
+                    emptyTitle={t('admin.users.emptyTitle')}
+                    emptyDescription={t('admin.users.emptyDesc')}
                     paginationLabel={
                         admins.length > 0
-                            ? `1–${admins.length} of ${admins.length}`
-                            : '0 of 0'
+                            ? t('table.paginationRange', {
+                                  count: admins.length,
+                              })
+                            : t('table.paginationEmpty')
                     }
                 >
                     {admins.map((admin) => {
@@ -127,7 +138,7 @@ export default function AdminUsers({ admins }: AdminUsersProps) {
                                                 </span>
                                                 {isSelf ? (
                                                     <AdminStatusBadge tone="brand">
-                                                        You
+                                                        {t('common.you')}
                                                     </AdminStatusBadge>
                                                 ) : null}
                                             </div>
@@ -139,22 +150,22 @@ export default function AdminUsers({ admins }: AdminUsersProps) {
                                 </td>
                                 <td className="px-4 py-4 sm:px-5">
                                     <AdminStatusBadge tone="neutral">
-                                        Administrator
+                                        {t('admin.users.roleAdmin')}
                                     </AdminStatusBadge>
                                 </td>
                                 <td className="px-4 py-4 sm:px-5">
                                     {admin.email_verified_at ? (
                                         <AdminStatusBadge tone="ready">
-                                            Verified
+                                            {t('common.verified')}
                                         </AdminStatusBadge>
                                     ) : (
                                         <AdminStatusBadge tone="pending">
-                                            Unverified
+                                            {t('common.unverified')}
                                         </AdminStatusBadge>
                                     )}
                                 </td>
                                 <td className="px-4 py-4 text-xs text-muted-foreground sm:px-5">
-                                    {formatDate(admin.created_at)}
+                                    {formatDate(admin.created_at, dateLocale)}
                                 </td>
                                 <td className="px-4 py-4 text-right sm:px-5">
                                     {isSelf ? (
@@ -165,12 +176,12 @@ export default function AdminUsers({ admins }: AdminUsersProps) {
                                             className="h-8 rounded-full px-3 text-xs"
                                         >
                                             <Link href={profileEdit()} prefetch>
-                                                Account Settings
+                                                {t('nav.accountSettings')}
                                             </Link>
                                         </Button>
                                     ) : (
                                         <span className="text-xs text-muted-foreground">
-                                            Read-only
+                                            {t('common.readOnly')}
                                         </span>
                                     )}
                                 </td>
@@ -185,7 +196,15 @@ export default function AdminUsers({ admins }: AdminUsersProps) {
 
 AdminUsers.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Users', href: usersIndex() },
+        {
+            title: 'Dashboard',
+            titleKey: 'nav.dashboard' as const,
+            href: dashboard(),
+        },
+        {
+            title: 'Users',
+            titleKey: 'nav.users' as const,
+            href: usersIndex(),
+        },
     ],
 };

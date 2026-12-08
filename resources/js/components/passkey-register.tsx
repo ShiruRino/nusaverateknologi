@@ -4,12 +4,14 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useAdminI18n } from '@/lib/admin-i18n';
 
 type Props = {
     onSuccess: () => void;
 };
 
 export default function PasskeyRegistration({ onSuccess }: Props) {
+    const { t } = useAdminI18n();
     const [name, setName] = useState(() => {
         const ua = navigator.userAgent;
 
@@ -59,15 +61,19 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
     if (!isSupported) {
         return (
             <div className="text-sm text-muted-foreground">
-                Passkeys are not supported in this browser.
+                {t('settings.passkeys.unsupported')}
             </div>
         );
     }
 
     if (!showForm) {
         return (
-            <Button variant="outline" onClick={() => setShowForm(true)}>
-                Add passkey
+            <Button
+                variant="outline"
+                className="rounded-xl"
+                onClick={() => setShowForm(true)}
+            >
+                {t('settings.passkeys.addButton')}
             </Button>
         );
     }
@@ -75,32 +81,45 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
     return (
         <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
+            className="space-y-4 rounded-2xl border border-border/80 bg-muted/40 p-4"
         >
             <div className="grid gap-2">
-                <Label htmlFor="passkey-name">Passkey name</Label>
+                <Label htmlFor="passkey-name">
+                    {t('settings.passkeys.nameLabel')}
+                </Label>
                 <Input
                     id="passkey-name"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., MacBook Pro, iPhone"
-                    className="mt-1 block w-full border-foreground/20"
+                    placeholder={t('settings.passkeys.namePlaceholder')}
+                    className="h-10 rounded-xl"
                     autoFocus
                 />
                 <p className="text-xs text-muted-foreground">
-                    A name helps you identify this passkey later.
+                    {t('settings.passkeys.nameHelp')}
                 </p>
             </div>
 
             {error && <InputError message={error} />}
 
             <div className="flex gap-2">
-                <Button type="submit" disabled={isLoading || !name.trim()}>
-                    {isLoading ? 'Registering...' : 'Register passkey'}
+                <Button
+                    type="submit"
+                    className="rounded-xl"
+                    disabled={isLoading || !name.trim()}
+                >
+                    {isLoading
+                        ? t('settings.passkeys.registering')
+                        : t('settings.passkeys.registerButton')}
                 </Button>
-                <Button type="button" variant="ghost" onClick={handleCancel}>
-                    Cancel
+                <Button
+                    type="button"
+                    variant="ghost"
+                    className="rounded-xl"
+                    onClick={handleCancel}
+                >
+                    {t('common.cancel')}
                 </Button>
             </div>
         </form>

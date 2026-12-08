@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { update } from '@/routes/password';
 
 type Props = {
@@ -14,9 +15,11 @@ type Props = {
 };
 
 export default function ResetPassword({ token, email, passwordRules }: Props) {
+    const { t } = useAdminI18n();
+
     return (
         <>
-            <Head title="Reset password" />
+            <Head title={t('auth.resetPassword.headTitle')} />
 
             <Form
                 {...update.form()}
@@ -24,33 +27,36 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 resetOnSuccess={['password', 'password_confirmation']}
             >
                 {({ processing, errors }) => (
-                    <div className="grid gap-6">
+                    <div className="grid gap-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">
+                                {t('auth.resetPassword.emailLabel')}
+                            </Label>
                             <Input
                                 id="email"
                                 type="email"
                                 name="email"
                                 autoComplete="email"
                                 value={email}
-                                className="mt-1 block w-full"
+                                className="h-10 rounded-xl bg-muted/50"
                                 readOnly
                             />
-                            <InputError
-                                message={errors.email}
-                                className="mt-2"
-                            />
+                            <InputError message={errors.email} />
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password">
+                                {t('auth.resetPassword.passwordLabel')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
+                                className="h-10 rounded-xl"
                                 autoFocus
-                                placeholder="Password"
+                                placeholder={t(
+                                    'auth.resetPassword.passwordPlaceholder',
+                                )}
                                 passwordrules={passwordRules}
                             />
                             <InputError message={errors.password} />
@@ -58,30 +64,31 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                Confirm password
+                                {t('auth.resetPassword.confirmPasswordLabel')}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
-                                placeholder="Confirm password"
+                                className="h-10 rounded-xl"
+                                placeholder={t(
+                                    'auth.resetPassword.confirmPasswordPlaceholder',
+                                )}
                                 passwordrules={passwordRules}
                             />
                             <InputError
                                 message={errors.password_confirmation}
-                                className="mt-2"
                             />
                         </div>
 
                         <Button
                             type="submit"
-                            className="mt-4 w-full"
+                            className="mt-2 h-10 w-full rounded-xl font-semibold"
                             disabled={processing}
                             data-test="reset-password-button"
                         >
                             {processing && <Spinner />}
-                            Reset password
+                            {t('auth.resetPassword.submit')}
                         </Button>
                     </div>
                 )}
@@ -91,6 +98,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 }
 
 ResetPassword.layout = {
-    title: 'Reset password',
-    description: 'Please enter your new password below',
+    title: 'Set a new password',
+    titleKey: 'auth.resetPassword.title' as const,
+    description:
+        'Please enter a strong new password for your administrator account.',
+    descriptionKey: 'auth.resetPassword.description' as const,
 };

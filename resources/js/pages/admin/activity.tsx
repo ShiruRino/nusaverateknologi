@@ -5,42 +5,49 @@ import {
     AdminTableShell,
     type AdminTableColumn,
 } from '@/components/admin/admin-table-shell';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard } from '@/routes';
 import { index as activityIndex } from '@/routes/admin/activity';
 
-const columns: AdminTableColumn[] = [
-    { key: 'timestamp', label: 'Timestamp' },
-    { key: 'actor', label: 'Admin' },
-    { key: 'action', label: 'Event' },
-    { key: 'resource', label: 'Target' },
-    { key: 'status', label: 'Outcome' },
-];
-
 export default function AdminActivity() {
+    const { t } = useAdminI18n();
+
+    const columns: AdminTableColumn[] = [
+        { key: 'timestamp', label: t('admin.activity.col.timestamp') },
+        { key: 'actor', label: t('admin.activity.col.actor') },
+        { key: 'action', label: t('admin.activity.col.action') },
+        { key: 'resource', label: t('admin.activity.col.resource') },
+        { key: 'status', label: t('admin.activity.col.status') },
+    ];
+
     return (
         <>
-            <Head title="Activity" />
+            <Head title={t('admin.activity.title')} />
 
             <div className="flex flex-1 flex-col gap-6">
                 <AdminPageHeader
-                    title="Activity"
-                    description="Reserved workspace for future operational activity tracking. Audit logging is intentionally deferred outside CMS v1 core delivery."
-                    statusLabel="Deferred · Future Phase"
+                    title={t('admin.activity.title')}
+                    description={t('admin.activity.description')}
+                    statusLabel={t('admin.activity.badge')}
                     statusTone="deferred"
                 />
 
                 <AdminTableShell
-                    searchPlaceholder="Search activity events..."
-                    countLabel="0 recorded events"
-                    filterChips={['Publishing', 'Draft Saves', 'Settings']}
-                    sortLabel="Sort: latest"
+                    searchPlaceholder={t('admin.activity.searchPlaceholder')}
+                    countLabel={t('admin.activity.countLabel')}
+                    filterChips={[
+                        t('admin.activity.filter.publishing'),
+                        t('admin.activity.filter.drafts'),
+                        t('admin.activity.filter.settings'),
+                    ]}
+                    sortLabel={t('table.sortNewest')}
                     columns={columns}
                     selectable={false}
                     hasRows={false}
                     emptyIcon={Activity}
-                    emptyBadge="Not Implemented in CMS v1"
-                    emptyTitle="Activity logging is scheduled for future development"
-                    emptyDescription="This module shell is reserved in the navigation architecture so future audit trails can be integrated without changing the admin layout."
+                    emptyBadge={t('admin.activity.emptyBadge')}
+                    emptyTitle={t('admin.activity.emptyTitle')}
+                    emptyDescription={t('admin.activity.emptyDesc')}
                 />
             </div>
         </>
@@ -49,7 +56,15 @@ export default function AdminActivity() {
 
 AdminActivity.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Activity', href: activityIndex() },
+        {
+            title: 'Dashboard',
+            titleKey: 'nav.dashboard' as const,
+            href: dashboard(),
+        },
+        {
+            title: 'Activity',
+            titleKey: 'nav.activity' as const,
+            href: activityIndex(),
+        },
     ],
 };

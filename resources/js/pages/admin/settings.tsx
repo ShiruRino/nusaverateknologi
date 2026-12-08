@@ -10,54 +10,58 @@ import {
 import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { AdminStatusBadge } from '@/components/admin/admin-status-badge';
 import { Button } from '@/components/ui/button';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard } from '@/routes';
 import { index as settingsIndex } from '@/routes/admin/settings';
 
-const settingGroups = [
-    {
-        key: 'branding',
-        title: 'Branding & Identity',
-        icon: Building2,
-        description:
-            'Site name, tagline, header logo reference from Media Library, and copyright notice.',
-        fields: ['site_name', 'logo_media_id', 'logo_alt', 'footer_copyright'],
-    },
-    {
-        key: 'contact',
-        title: 'Public Contact Information',
-        icon: Phone,
-        description:
-            'Primary email, phone display label, tel URI, and company address displayed across header, contact card, and footer.',
-        fields: ['email', 'phone_display', 'phone_href', 'address'],
-    },
-    {
-        key: 'map',
-        title: 'Interactive Map Coordinates',
-        icon: MapPin,
-        description:
-            'Latitude, longitude, zoom level, and marker popup label rendered on the Contact page Leaflet map.',
-        fields: ['latitude', 'longitude', 'zoom', 'marker_label'],
-    },
-    {
-        key: 'social_links',
-        title: 'Social Media Links',
-        icon: Share2,
-        description:
-            'Ordered repeatable list of allowlisted social profiles with visibility toggle for the public left rail.',
-        fields: ['platform', 'label', 'url', 'is_active'],
-    },
-];
-
 export default function AdminGlobalSettings() {
+    const { t } = useAdminI18n();
+
+    const settingGroups = [
+        {
+            key: 'branding',
+            title: t('admin.settings.group.branding.title'),
+            icon: Building2,
+            description: t('admin.settings.group.branding.desc'),
+            fields: [
+                'site_name',
+                'logo_media_id',
+                'logo_alt',
+                'footer_copyright',
+            ],
+        },
+        {
+            key: 'contact',
+            title: t('admin.settings.group.contact.title'),
+            icon: Phone,
+            description: t('admin.settings.group.contact.desc'),
+            fields: ['email', 'phone_display', 'phone_href', 'address'],
+        },
+        {
+            key: 'map',
+            title: t('admin.settings.group.map.title'),
+            icon: MapPin,
+            description: t('admin.settings.group.map.desc'),
+            fields: ['latitude', 'longitude', 'zoom', 'marker_label'],
+        },
+        {
+            key: 'social_links',
+            title: t('admin.settings.group.social.title'),
+            icon: Share2,
+            description: t('admin.settings.group.social.desc'),
+            fields: ['platform', 'label', 'url', 'is_active'],
+        },
+    ];
+
     return (
         <>
-            <Head title="Global Settings" />
+            <Head title={t('admin.settings.title')} />
 
             <div className="flex flex-1 flex-col gap-6">
                 <AdminPageHeader
-                    title="Global Settings"
-                    description="Structured configuration for the site_settings CMS document with draft, isolated preview, and atomic publish support. Public navigation routes remain fixed."
-                    statusLabel="Backend Pending · NSV-05"
+                    title={t('admin.settings.title')}
+                    description={t('admin.settings.description')}
+                    statusLabel={t('admin.settings.badge')}
                     statusTone="pending"
                     actions={
                         <Button
@@ -66,7 +70,7 @@ export default function AdminGlobalSettings() {
                             className="h-10 rounded-full px-4 text-xs font-semibold"
                         >
                             <SlidersHorizontal className="size-3.5" />
-                            Save Draft (NSV-05)
+                            {t('admin.settings.saveDraftPending')}
                         </Button>
                     }
                 />
@@ -77,13 +81,13 @@ export default function AdminGlobalSettings() {
                     </span>
                     <div className="space-y-0.5">
                         <p className="text-sm font-semibold text-foreground">
-                            Fixed Public Navigation Policy
+                            {t('admin.settings.navPolicyTitle')}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                            Public navigation routes (<code>/</code>,{' '}
-                            <code>/about</code>, <code>/contact</code>) are
-                            intentionally fixed in CMS v1 and cannot be created
-                            or deleted dynamically.
+                            {t('admin.settings.navPolicyPrefix')}
+                            <code>/</code>, <code>/about</code>,{' '}
+                            <code>/contact</code>
+                            {t('admin.settings.navPolicySuffix')}
                         </p>
                     </div>
                 </div>
@@ -108,13 +112,15 @@ export default function AdminGlobalSettings() {
                                                     {group.title}
                                                 </h2>
                                                 <p className="text-xs text-muted-foreground">
-                                                    Schema key:{' '}
+                                                    {t(
+                                                        'admin.settings.schemaKey',
+                                                    )}{' '}
                                                     <code>{group.key}</code>
                                                 </p>
                                             </div>
                                         </div>
                                         <AdminStatusBadge tone="pending">
-                                            Pending NSV-05
+                                            {t('admin.settings.pendingNsv05')}
                                         </AdminStatusBadge>
                                     </div>
 
@@ -125,7 +131,7 @@ export default function AdminGlobalSettings() {
 
                                 <div className="space-y-2 border-t border-border/70 pt-3.5">
                                     <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                        Planned Fields
+                                        {t('admin.settings.plannedFields')}
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">
                                         {group.fields.map((field) => (
@@ -149,7 +155,15 @@ export default function AdminGlobalSettings() {
 
 AdminGlobalSettings.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Global Settings', href: settingsIndex() },
+        {
+            title: 'Dashboard',
+            titleKey: 'nav.dashboard' as const,
+            href: dashboard(),
+        },
+        {
+            title: 'Global Settings',
+            titleKey: 'nav.settings' as const,
+            href: settingsIndex(),
+        },
     ],
 };

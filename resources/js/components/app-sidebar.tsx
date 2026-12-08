@@ -25,6 +25,7 @@ import {
     SidebarRail,
 } from '@/components/ui/sidebar';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard, home, logout } from '@/routes';
 import { index as activityIndex } from '@/routes/admin/activity';
 import { index as inquiriesIndex } from '@/routes/admin/inquiries';
@@ -36,77 +37,78 @@ import { index as settingsIndex } from '@/routes/admin/settings';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { NavGroup } from '@/types';
 
-const navGroups: NavGroup[] = [
-    {
-        label: 'Workspace',
-        items: [
-            {
-                title: 'Dashboard',
-                href: dashboard(),
-                icon: LayoutDashboard,
-            },
-            {
-                title: 'Pages',
-                href: pagesIndex(),
-                icon: FileText,
-            },
-            {
-                title: 'Media Library',
-                href: mediaIndex(),
-                icon: Image,
-            },
-            {
-                title: 'Contact Inquiries',
-                href: inquiriesIndex(),
-                icon: Mail,
-            },
-            {
-                title: 'Preview Website',
-                href: previewIndex(),
-                icon: Eye,
-            },
-        ],
-    },
-    {
-        label: 'Management',
-        items: [
-            {
-                title: 'Activity',
-                href: activityIndex(),
-                icon: Activity,
-            },
-            {
-                title: 'Users',
-                href: usersIndex(),
-                icon: Users,
-            },
-            {
-                title: 'SEO',
-                href: seoIndex(),
-                icon: SearchCheck,
-            },
-        ],
-    },
-    {
-        label: 'System',
-        items: [
-            {
-                title: 'Global Settings',
-                href: settingsIndex(),
-                icon: SlidersHorizontal,
-            },
-            {
-                title: 'View Public Website',
-                href: home(),
-                icon: Globe,
-                external: true,
-            },
-        ],
-    },
-];
-
 export function AppSidebar() {
     const cleanup = useMobileNavigation();
+    const { t } = useAdminI18n();
+
+    const navGroups: NavGroup[] = [
+        {
+            label: t('nav.group.workspace'),
+            items: [
+                {
+                    title: t('nav.dashboard'),
+                    href: dashboard(),
+                    icon: LayoutDashboard,
+                },
+                {
+                    title: t('nav.pages'),
+                    href: pagesIndex(),
+                    icon: FileText,
+                },
+                {
+                    title: t('nav.media'),
+                    href: mediaIndex(),
+                    icon: Image,
+                },
+                {
+                    title: t('nav.inquiries'),
+                    href: inquiriesIndex(),
+                    icon: Mail,
+                },
+                {
+                    title: t('nav.preview'),
+                    href: previewIndex(),
+                    icon: Eye,
+                },
+            ],
+        },
+        {
+            label: t('nav.group.management'),
+            items: [
+                {
+                    title: t('nav.activity'),
+                    href: activityIndex(),
+                    icon: Activity,
+                },
+                {
+                    title: t('nav.users'),
+                    href: usersIndex(),
+                    icon: Users,
+                },
+                {
+                    title: t('nav.seo'),
+                    href: seoIndex(),
+                    icon: SearchCheck,
+                },
+            ],
+        },
+        {
+            label: t('nav.group.system'),
+            items: [
+                {
+                    title: t('nav.settings'),
+                    href: settingsIndex(),
+                    icon: SlidersHorizontal,
+                },
+                {
+                    title: t('nav.viewPublicWebsite'),
+                    href: home(),
+                    icon: Globe,
+                    external: true,
+                },
+            ],
+        },
+    ];
 
     const handleLogout = () => {
         cleanup();
@@ -125,7 +127,7 @@ export function AppSidebar() {
                         <SidebarMenuButton
                             size="lg"
                             asChild
-                            tooltip={{ children: 'Nusavera CMS Dashboard' }}
+                            tooltip={{ children: t('common.dashboardTooltip') }}
                             className="h-11 rounded-xl px-1.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-sidebar-accent/70"
                         >
                             <Link href={dashboard()} prefetch>
@@ -145,16 +147,17 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             asChild
-                            tooltip={{ children: 'Log out' }}
+                            tooltip={{ children: t('nav.logout') }}
                             className="h-10 rounded-xl px-3 text-[13.5px] font-medium text-muted-foreground transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 hover:bg-destructive/10 hover:text-destructive"
                         >
                             <Link
                                 href={logout()}
+                                method="post"
                                 as="button"
                                 onClick={handleLogout}
                             >
                                 <LogOut className="size-[18px] shrink-0" />
-                                <span>Log out</span>
+                                <span>{t('nav.logout')}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

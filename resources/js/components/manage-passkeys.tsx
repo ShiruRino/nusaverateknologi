@@ -4,6 +4,7 @@ import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegi
 import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import type { Passkey } from '@/types/auth';
 
 export type Props = {
@@ -12,20 +13,25 @@ export type Props = {
 };
 
 const EmptyState = () => {
+    const { t } = useAdminI18n();
+
     return (
         <div className="p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
-                <KeyRound className="h-7 w-7 text-muted-foreground" />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+                <KeyRound className="h-5 w-5" />
             </div>
-            <p className="font-medium">No passkeys yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-                Add a passkey to sign in without a password
+            <p className="text-sm font-semibold text-foreground">
+                {t('settings.passkeys.emptyTitle')}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+                {t('settings.passkeys.emptyDesc')}
             </p>
         </div>
     );
 };
 
 export default function ManagePasskeys(props: Props) {
+    const { t } = useAdminI18n();
     const passkeys = props.passkeys ?? [];
 
     const handleDelete = (id: number, onError: () => void) => {
@@ -44,14 +50,14 @@ export default function ManagePasskeys(props: Props) {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 border-t border-border/70 pt-8">
             <Heading
                 variant="small"
-                title="Passkeys"
-                description="Manage your passkeys for passwordless sign-in"
+                title={t('settings.passkeys.heading')}
+                description={t('settings.passkeys.description')}
             />
 
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="overflow-hidden rounded-2xl border border-border/80 bg-background/50">
                 {passkeys.length > 0 ? (
                     passkeys.map((passkey) => (
                         <PasskeyItem
