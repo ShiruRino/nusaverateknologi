@@ -172,30 +172,115 @@ const id = {
     // Admin Pages: Media
     'admin.media.title': 'Pustaka Media',
     'admin.media.description':
-        'Penyimpanan media privat terpusat untuk gambar Section Builder dan aset merek, dengan proteksi referensi otomatis agar tidak terhapus secara tidak sengaja.',
-    'admin.media.badge': 'Menunggu Backend · NSV-04',
-    'admin.media.uploadPending': 'Unggah Media (NSV-04)',
-    'admin.media.policyTitle': 'Kebijakan Proteksi Media Privat',
+        'Kelola gambar dan aset merek terpusat pada penyimpanan privat dengan proteksi referensi snapshot otomatis.',
+    'admin.media.badge': 'Aktif · Penyimpanan Privat',
+    'admin.media.uploadAction': 'Unggah Media',
+    'admin.media.pickerAction': 'Pemilih Media',
+    'admin.media.policyTitle': 'Kebijakan Proteksi Media Privat & Immutability',
     'admin.media.policyPrefix':
-        'File yang diunggah akan disimpan pada disk privat, disajikan melalui endpoint tervalidasi ',
+        'Semua aset disimpan di disk privat dan disajikan melalui ',
     'admin.media.policySuffix':
-        ', serta dicegah dari penghapusan selama masih direferensikan oleh snapshot draf atau terbit.',
+        '. Pengunjung publik hanya dapat mengakses media yang direferensikan oleh snapshot terbit. Penggantian gambar dilakukan dengan mengunggah media baru.',
+    'admin.media.stats.total': 'Total Aset Media',
+    'admin.media.stats.totalCaption': 'Seluruh aset gambar di pustaka privat',
+    'admin.media.stats.used': 'Sedang Digunakan',
+    'admin.media.stats.usedCaption':
+        'Dilindungi dari penghapusan oleh referensi snapshot',
+    'admin.media.stats.unused': 'Belum Digunakan',
+    'admin.media.stats.unusedCaption':
+        'Aman dihapus jika tidak lagi diperlukan',
+    'admin.media.stats.published': 'Tayang Publik',
+    'admin.media.stats.publishedCaption':
+        'Direferensikan oleh snapshot terbit aktif',
     'admin.media.searchPlaceholder':
         'Cari media berdasarkan nama file atau teks alt...',
-    'admin.media.countLabel': '0 aset media',
-    'admin.media.filter.allTypes': 'Semua Tipe',
-    'admin.media.filter.referenced': 'Direferensikan',
-    'admin.media.filter.unreferenced': 'Tidak Direferensikan',
-    'admin.media.col.asset': 'Aset',
-    'admin.media.col.type': 'Tipe',
-    'admin.media.col.size': 'Ukuran',
-    'admin.media.col.usage': 'Referensi Snapshot',
-    'admin.media.col.uploaded': 'Diunggah',
-    'admin.media.col.actions': 'Aksi',
-    'admin.media.emptyBadge': 'Menunggu Migrasi NSV-04',
-    'admin.media.emptyTitle': 'Pustaka Media belum terhubung',
+    'admin.media.searchSubmit': 'Cari',
+    'admin.media.searchClear': 'Bersihkan pencarian',
+    'admin.media.searchFormLabel': 'Pencarian media',
+    'admin.media.filter.allTypes': 'Semua Format',
+    'admin.media.filter.typeLabel': 'Format berkas',
+    'admin.media.filter.usageLabel': 'Status penggunaan',
+    'admin.media.filter.allUsage': 'Semua Status',
+    'admin.media.filter.used': 'Digunakan',
+    'admin.media.filter.unused': 'Tidak Digunakan',
+    'admin.media.filter.published': 'Tayang Publik',
+    'admin.media.filter.draftOnly': 'Khusus Draf',
+    'admin.media.filter.reset': 'Atur Ulang Filter',
+    'admin.media.countSummary': 'Menampilkan :from–:to dari :total aset media',
+    'admin.media.countZero': '0 aset media',
+    'admin.media.status.published': 'Publik',
+    'admin.media.status.draftOnly': 'Khusus Draf',
+    'admin.media.status.unused': 'Tidak Digunakan',
+    'admin.media.usageCount': ':count referensi',
+    'admin.media.noUsage': 'Belum direferensikan',
+    'admin.media.card.preview': 'Pratinjau & Edit',
+    'admin.media.card.delete': 'Hapus',
+    'admin.media.card.deleteBlockedHint':
+        'Tidak dapat dihapus karena masih direferensikan oleh snapshot',
+    'admin.media.emptyTitle': 'Belum ada aset media',
     'admin.media.emptyDesc':
-        'Tabel media terpusat, validasi unggahan aman, galeri pratinjau, dan penguncian referensi snapshot akan diimplementasikan pada NSV-04.',
+        'Unggah gambar PNG, JPEG, WebP, atau SVG yang aman untuk mulai membangun pustaka media CMS.',
+    'admin.media.emptyFilteredTitle': 'Tidak ada media yang cocok',
+    'admin.media.emptyFilteredDesc':
+        'Ubah kata kunci pencarian atau filter format dan status penggunaan untuk melihat aset lainnya.',
+    'admin.media.pagination.prev': 'Sebelumnya',
+    'admin.media.pagination.next': 'Berikutnya',
+    'admin.media.pagination.pageOf': 'Halaman :current dari :last',
+    'admin.media.upload.title': 'Unggah Media Baru',
+    'admin.media.upload.description':
+        'Unggah berkas gambar ke penyimpanan privat. Format didukung: PNG, JPEG, WebP, dan SVG tervalidasi (maksimal :maxMb MB).',
+    'admin.media.upload.dropzoneTitle':
+        'Pilih berkas gambar atau seret ke area ini',
+    'admin.media.upload.dropzoneHint':
+        'PNG, JPEG, WebP, SVG · Maksimal :maxMb MB',
+    'admin.media.upload.changeFile': 'Ganti Berkas',
+    'admin.media.upload.altLabel': 'Teks Alt (Wajib)',
+    'admin.media.upload.altPlaceholder':
+        'Contoh: Logo Nusavera Teknologi atau foto tim studio',
+    'admin.media.upload.altHint':
+        'Digunakan untuk aksesibilitas dan teks alt bawaan pada pustaka media.',
+    'admin.media.upload.uploading': 'Mengunggah...',
+    'admin.media.upload.submit': 'Unggah Media',
+    'admin.media.upload.cancel': 'Batal',
+    'admin.media.preview.title': 'Detail & Pratinjau Media',
+    'admin.media.preview.description':
+        'Tinjau pratinjau aset, status referensi snapshot, dan perbarui teks alt bawaan tanpa mengganti file fisik.',
+    'admin.media.preview.mediaId': 'ID Media',
+    'admin.media.preview.fileName': 'Nama File',
+    'admin.media.preview.fileType': 'Tipe MIME',
+    'admin.media.preview.fileSize': 'Ukuran',
+    'admin.media.preview.uploadedAt': 'Diunggah',
+    'admin.media.preview.usageTitle': 'Referensi Snapshot',
+    'admin.media.preview.immutableNote':
+        'Media bersifat immutable. Untuk mengganti gambar pada halaman, unggah media baru lalu pilih media tersebut pada editor.',
+    'admin.media.preview.altLabel': 'Teks Alt Default',
+    'admin.media.preview.saveAlt': 'Simpan Teks Alt',
+    'admin.media.preview.savingAlt': 'Menyimpan...',
+    'admin.media.preview.deleteInUseNote':
+        'Media ini tidak dapat dihapus selama masih direferensikan oleh snapshot draf atau terbit.',
+    'admin.media.preview.close': 'Tutup',
+    'admin.media.delete.title': 'Hapus Aset Media?',
+    'admin.media.delete.description':
+        'Tindakan ini akan menghapus metadata media dari database serta berkas fisiknya dari penyimpanan privat secara permanen.',
+    'admin.media.delete.inUseBlocked':
+        'Media ini masih direferensikan oleh konten aktif dan tidak boleh dihapus.',
+    'admin.media.delete.cancel': 'Batal',
+    'admin.media.delete.confirm': 'Ya, Hapus Media',
+    'admin.media.delete.deleting': 'Menghapus...',
+    'admin.media.state.draft': 'Draf',
+    'admin.media.state.published': 'Terbit',
+    'admin.media.picker.title': 'Pilih Media',
+    'admin.media.picker.description':
+        'Cari dan pilih aset gambar dari Pustaka Media untuk digunakan pada halaman atau pengaturan global.',
+    'admin.media.picker.searchPlaceholder': 'Cari nama file atau teks alt...',
+    'admin.media.picker.selectedLabel': 'Terpilih: :name (ID #:id)',
+    'admin.media.picker.noneSelected': 'Pilih satu aset media di atas',
+    'admin.media.picker.cancel': 'Batal',
+    'admin.media.picker.confirm': 'Gunakan Media',
+    'admin.media.picker.errorTitle': 'Gagal memuat daftar media',
+    'admin.media.picker.retry': 'Coba Lagi',
+    'admin.media.picker.selectedToast':
+        'Media #:id (:name) dipilih dari Pemilih Media.',
 
     // Admin Pages: Inquiries
     'admin.inquiries.title': 'Pesan Kontak',
@@ -696,29 +781,113 @@ const en: Record<AdminTranslationKey, string> = {
     // Admin Pages: Media
     'admin.media.title': 'Media Library',
     'admin.media.description':
-        'Centralized private media storage for Section Builder images and branding assets, with automatic reference protection against accidental deletion.',
-    'admin.media.badge': 'Backend Pending · NSV-04',
-    'admin.media.uploadPending': 'Upload Media (NSV-04)',
-    'admin.media.policyTitle': 'Private Media Protection Policy',
+        'Manage centralized images and brand assets on private storage with automatic snapshot reference protection.',
+    'admin.media.badge': 'Active · Private Storage',
+    'admin.media.uploadAction': 'Upload Media',
+    'admin.media.pickerAction': 'Media Picker',
+    'admin.media.policyTitle': 'Private Media Protection & Immutability Policy',
     'admin.media.policyPrefix':
-        'Uploaded files will be stored on the private disk, delivered via access-checked ',
+        'All assets are stored on the private disk and served through access-checked ',
     'admin.media.policySuffix':
-        ', and blocked from deletion while referenced by any draft or published snapshot.',
+        '. Public visitors can only access media referenced by published snapshots. Replace an image by uploading a new media asset.',
+    'admin.media.stats.total': 'Total Media Assets',
+    'admin.media.stats.totalCaption':
+        'All image assets stored in the private library',
+    'admin.media.stats.used': 'In Use',
+    'admin.media.stats.usedCaption':
+        'Protected from deletion by snapshot references',
+    'admin.media.stats.unused': 'Unused',
+    'admin.media.stats.unusedCaption': 'Safe to delete when no longer needed',
+    'admin.media.stats.published': 'Published Publicly',
+    'admin.media.stats.publishedCaption':
+        'Referenced by active published snapshots',
     'admin.media.searchPlaceholder': 'Search media by filename or alt text...',
-    'admin.media.countLabel': '0 media assets',
-    'admin.media.filter.allTypes': 'All Types',
-    'admin.media.filter.referenced': 'Referenced',
-    'admin.media.filter.unreferenced': 'Unreferenced',
-    'admin.media.col.asset': 'Asset',
-    'admin.media.col.type': 'Type',
-    'admin.media.col.size': 'Size',
-    'admin.media.col.usage': 'Snapshot References',
-    'admin.media.col.uploaded': 'Uploaded',
-    'admin.media.col.actions': 'Actions',
-    'admin.media.emptyBadge': 'Awaiting NSV-04 Migration',
-    'admin.media.emptyTitle': 'Media Library is not connected yet',
+    'admin.media.searchSubmit': 'Search',
+    'admin.media.searchClear': 'Clear search',
+    'admin.media.searchFormLabel': 'Media search',
+    'admin.media.filter.allTypes': 'All Formats',
+    'admin.media.filter.typeLabel': 'File format',
+    'admin.media.filter.usageLabel': 'Usage status',
+    'admin.media.filter.allUsage': 'All Statuses',
+    'admin.media.filter.used': 'In Use',
+    'admin.media.filter.unused': 'Unused',
+    'admin.media.filter.published': 'Published',
+    'admin.media.filter.draftOnly': 'Draft Only',
+    'admin.media.filter.reset': 'Reset Filters',
+    'admin.media.countSummary': 'Showing :from–:to of :total media assets',
+    'admin.media.countZero': '0 media assets',
+    'admin.media.status.published': 'Published',
+    'admin.media.status.draftOnly': 'Draft Only',
+    'admin.media.status.unused': 'Unused',
+    'admin.media.usageCount': ':count references',
+    'admin.media.noUsage': 'Not referenced yet',
+    'admin.media.card.preview': 'Preview & Edit',
+    'admin.media.card.delete': 'Delete',
+    'admin.media.card.deleteBlockedHint':
+        'Cannot be deleted while referenced by a snapshot',
+    'admin.media.emptyTitle': 'No media assets yet',
     'admin.media.emptyDesc':
-        'The centralized media table, secure upload validation, preview gallery, and snapshot reference locking will be implemented in NSV-04.',
+        'Upload validated PNG, JPEG, WebP, or SVG images to start building your CMS media library.',
+    'admin.media.emptyFilteredTitle': 'No matching media found',
+    'admin.media.emptyFilteredDesc':
+        'Adjust your search term, format filter, or usage filter to view other assets.',
+    'admin.media.pagination.prev': 'Previous',
+    'admin.media.pagination.next': 'Next',
+    'admin.media.pagination.pageOf': 'Page :current of :last',
+    'admin.media.upload.title': 'Upload New Media',
+    'admin.media.upload.description':
+        'Upload an image file to private storage. Supported formats: PNG, JPEG, WebP, and validated SVG (max :maxMb MB).',
+    'admin.media.upload.dropzoneTitle':
+        'Choose an image file or drag and drop here',
+    'admin.media.upload.dropzoneHint': 'PNG, JPEG, WebP, SVG · Max :maxMb MB',
+    'admin.media.upload.changeFile': 'Change File',
+    'admin.media.upload.altLabel': 'Alt Text (Required)',
+    'admin.media.upload.altPlaceholder':
+        'Example: Nusavera Teknologi logo or studio team photo',
+    'admin.media.upload.altHint':
+        'Used for accessibility and as the default library alt text.',
+    'admin.media.upload.uploading': 'Uploading...',
+    'admin.media.upload.submit': 'Upload Media',
+    'admin.media.upload.cancel': 'Cancel',
+    'admin.media.preview.title': 'Media Preview & Metadata',
+    'admin.media.preview.description':
+        'Inspect the asset preview, snapshot references, and update default alt text without replacing the physical file.',
+    'admin.media.preview.mediaId': 'Media ID',
+    'admin.media.preview.fileName': 'File Name',
+    'admin.media.preview.fileType': 'MIME Type',
+    'admin.media.preview.fileSize': 'Size',
+    'admin.media.preview.uploadedAt': 'Uploaded',
+    'admin.media.preview.usageTitle': 'Snapshot References',
+    'admin.media.preview.immutableNote':
+        'Media files are immutable. To replace an image on a page, upload a new asset and select it in the editor.',
+    'admin.media.preview.altLabel': 'Default Alt Text',
+    'admin.media.preview.saveAlt': 'Save Alt Text',
+    'admin.media.preview.savingAlt': 'Saving...',
+    'admin.media.preview.deleteInUseNote':
+        'This media cannot be deleted while referenced by any draft or published snapshot.',
+    'admin.media.preview.close': 'Close',
+    'admin.media.delete.title': 'Delete Media Asset?',
+    'admin.media.delete.description':
+        'This action permanently deletes the media record from the database and removes the physical file from private storage.',
+    'admin.media.delete.inUseBlocked':
+        'This media asset is still referenced by active content and cannot be deleted.',
+    'admin.media.delete.cancel': 'Cancel',
+    'admin.media.delete.confirm': 'Yes, Delete Media',
+    'admin.media.delete.deleting': 'Deleting...',
+    'admin.media.state.draft': 'Draft',
+    'admin.media.state.published': 'Published',
+    'admin.media.picker.title': 'Select Media',
+    'admin.media.picker.description':
+        'Search and pick an image asset from the Media Library for pages or global settings.',
+    'admin.media.picker.searchPlaceholder': 'Search by filename or alt text...',
+    'admin.media.picker.selectedLabel': 'Selected: :name (ID #:id)',
+    'admin.media.picker.noneSelected': 'Select a media asset above',
+    'admin.media.picker.cancel': 'Cancel',
+    'admin.media.picker.confirm': 'Use Selected Media',
+    'admin.media.picker.errorTitle': 'Failed to load media assets',
+    'admin.media.picker.retry': 'Try Again',
+    'admin.media.picker.selectedToast':
+        'Selected media #:id (:name) from Media Picker.',
 
     // Admin Pages: Inquiries
     'admin.inquiries.title': 'Contact Inquiries',
@@ -1078,10 +1247,8 @@ export function translateAdmin(
         return template;
     }
 
-    return Object.entries(params).reduce(
-        (result, [paramKey, paramValue]) =>
-            result.replaceAll(`:${paramKey}`, String(paramValue)),
-        template,
+    return template.replace(/:([A-Za-z0-9_]+)/g, (match, paramKey: string) =>
+        Object.hasOwn(params, paramKey) ? String(params[paramKey]) : match,
     );
 }
 

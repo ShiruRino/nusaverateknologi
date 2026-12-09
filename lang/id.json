@@ -6,5 +6,18 @@
     "A new verification link has been sent to the email address you provided during registration.": "Tautan verifikasi baru telah dikirim ke alamat email Anda.",
     "We have emailed your password reset link.": "Tautan atur ulang kata sandi telah dikirim ke email Anda.",
     "Your password has been reset.": "Kata sandi Anda telah berhasil diatur ulang.",
-    "Too Many Attempts.": "Terlalu banyak percobaan. Silakan coba lagi nanti."
+    "Too Many Attempts.": "Terlalu banyak percobaan. Silakan coba lagi nanti.",
+    "Media uploaded successfully.": "Media berhasil diunggah.",
+    "Media alt text updated.": "Teks alt media berhasil diperbarui.",
+    "Media deleted successfully.": "Media berhasil dihapus.",
+    "Failed to store the uploaded media file. Please try again.": "Gagal menyimpan berkas media yang diunggah. Silakan coba lagi.",
+    "The uploaded file could not be processed.": "Berkas yang diunggah tidak dapat diproses.",
+    "The uploaded file is not a valid PNG, JPEG, WebP, or SVG image.": "Berkas yang diunggah bukan gambar PNG, JPEG, WebP, atau SVG yang valid.",
+    "The uploaded SVG file is empty or invalid.": "Berkas SVG yang diunggah kosong atau tidak valid.",
+    "The uploaded SVG file is not valid XML.": "Berkas SVG yang diunggah bukan XML yang valid.",
+    "The uploaded SVG file must have an <svg> root element.": "Berkas SVG yang diunggah harus memiliki elemen root <svg>.",
+    "The uploaded SVG contains unsafe or disallowed content.": "Berkas SVG yang diunggah mengandung konten berbahaya atau tidak diizinkan.",
+    "The uploaded SVG file could not be processed.": "Berkas SVG yang diunggah tidak dapat diproses.",
+    "This media asset cannot be deleted because it is currently referenced by active content.": "Aset media ini tidak dapat dihapus karena masih direferensikan oleh konten aktif.",
+    "This media asset cannot be deleted because it is currently referenced by: :usages.": "Aset media ini tidak dapat dihapus karena masih direferensikan oleh: :usages."
 }

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminPageController;
+use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +12,10 @@ Route::get('/about', [PublicPageController::class, 'about'])->name('about');
 Route::get('/contact', [PublicPageController::class, 'contact'])->name(
     'contact',
 );
+
+Route::get('/media/{media}', [MediaController::class, 'show'])
+    ->whereNumber('media')
+    ->name('media.show');
 
 Route::post('locale', [LocaleController::class, 'update'])
     ->middleware('throttle:30,1')
@@ -26,9 +32,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('pages', [AdminPageController::class, 'pages'])->name(
                 'pages.index',
             );
-            Route::get('media', [AdminPageController::class, 'media'])->name(
+            Route::get('media', [MediaLibraryController::class, 'index'])->name(
                 'media.index',
             );
+            Route::get('media/picker', [
+                MediaLibraryController::class,
+                'picker',
+            ])->name('media.picker');
+            Route::post('media', [
+                MediaLibraryController::class,
+                'store',
+            ])->name('media.store');
+            Route::patch('media/{media}', [
+                MediaLibraryController::class,
+                'update',
+            ])
+                ->whereNumber('media')
+                ->name('media.update');
+            Route::delete('media/{media}', [
+                MediaLibraryController::class,
+                'destroy',
+            ])
+                ->whereNumber('media')
+                ->name('media.destroy');
             Route::get('inquiries', [
                 AdminPageController::class,
                 'inquiries',

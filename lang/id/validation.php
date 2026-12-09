@@ -6,6 +6,7 @@ return [
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
     'current_password' => 'Kata sandi saat ini tidak benar.',
     'email' => ':attribute harus berupa alamat email yang valid.',
+    'file' => ':attribute harus berupa berkas yang valid.',
     'in' => ':attribute yang dipilih tidak valid.',
     'lowercase' => ':attribute harus menggunakan huruf kecil.',
     'max' => [
@@ -30,11 +31,14 @@ return [
     'required' => 'Kolom :attribute wajib diisi.',
     'string' => ':attribute harus berupa teks.',
     'unique' => ':attribute sudah digunakan.',
+    'uploaded' => ':attribute gagal diunggah.',
 
     'attributes' => [
+        'alt_text' => 'teks alt',
         'code' => 'kode autentikasi',
         'current_password' => 'kata sandi saat ini',
         'email' => 'email',
+        'file' => 'berkas media',
         'locale' => 'bahasa',
         'name' => 'nama',
         'password' => 'kata sandi',

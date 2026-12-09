@@ -6,6 +6,7 @@ return [
     'confirmed' => 'The :attribute field confirmation does not match.',
     'current_password' => 'The password is incorrect.',
     'email' => 'The :attribute field must be a valid email address.',
+    'file' => 'The :attribute field must be a file.',
     'in' => 'The selected :attribute is invalid.',
     'lowercase' => 'The :attribute field must be lowercase.',
     'max' => [
@@ -30,11 +31,14 @@ return [
     'required' => 'The :attribute field is required.',
     'string' => 'The :attribute field must be a string.',
     'unique' => 'The :attribute has already been taken.',
+    'uploaded' => 'The :attribute failed to upload.',
 
     'attributes' => [
+        'alt_text' => 'alt text',
         'code' => 'authentication code',
         'current_password' => 'current password',
         'email' => 'email',
+        'file' => 'media file',
         'locale' => 'language',
         'name' => 'name',
         'password' => 'password',

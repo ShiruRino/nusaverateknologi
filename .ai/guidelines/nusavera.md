@@ -12,6 +12,7 @@ Authorized branch: `feat/cms-development` in `ShiruRino/nusaverateknologi`. Befo
 
 - Use Laravel conventions and the installed React starter kit; preserve Inertia routing, session authentication and typed page props.
 - Prefer the smallest maintainable solution, focused diffs, and reuse existing components. No speculative abstractions, unnecessary packages, REST layer, separate SPA router or additional apps.
+- Server-backed search on admin data management pages and pickers must use **explicit submit-based search** (Search/Cari button + Enter via form submit), not debounced auto-search on keystroke: keep displayed data visible while typing, trigger loading only on submitted queries, reset pagination to page 1 on new search, and keep filters and pagination bound to the last applied search keyword.
 - Keep public legacy styling isolated from admin Tailwind/shadcn styling; audit DOM-mutating jQuery plugins before migrating them. Preserve branding and responsive behavior.
 - Follow version lockfiles. Do not upgrade framework/dependencies, change architecture or add features outside scope without approval.
 

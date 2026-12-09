@@ -19,6 +19,42 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class Media extends Model
 {
+    public const string DISK_LOCAL = 'local';
+
+    public const int MAX_UPLOAD_KB = 5120;
+
+    /**
+     * Allowed private disks served by the media delivery controller.
+     *
+     * @var list<string>
+     */
+    public const array ALLOWED_DISKS = [self::DISK_LOCAL];
+
+    /**
+     * Canonical MIME types accepted by the Media Library.
+     *
+     * @var list<string>
+     */
+    public const array ALLOWED_MIME_TYPES = [
+        'image/png',
+        'image/jpeg',
+        'image/webp',
+        'image/svg+xml',
+    ];
+
+    /**
+     * Allowed file extensions mapped to supported image formats.
+     *
+     * @var list<string>
+     */
+    public const array ALLOWED_EXTENSIONS = [
+        'png',
+        'jpg',
+        'jpeg',
+        'webp',
+        'svg',
+    ];
+
     protected $table = 'media';
 
     protected $fillable = [
@@ -51,5 +87,17 @@ class Media extends Model
             'media_id',
             'snapshot_id',
         );
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->snapshots()
+            ->where('state', ContentSnapshot::STATE_PUBLISHED)
+            ->exists();
+    }
+
+    public function isReferenced(): bool
+    {
+        return $this->snapshots()->exists();
     }
 }
