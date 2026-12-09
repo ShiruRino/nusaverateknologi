@@ -2,7 +2,34 @@
 
 use App\Http\Middleware\HandleLocale;
 use App\Models\User;
+use Inertia\Ssr\Gateway;
+use Inertia\Ssr\Response as SsrResponse;
 use Inertia\Testing\AssertableInertia as Assert;
+
+/**
+ * Extract the rendered HTML document title and whether Inertia SSR hydrated it.
+ *
+ * @return array{title: string, isSsr: bool}
+ */
+function extractHtmlTitle(string $html): array
+{
+    $matched = preg_match(
+        '/<title(?P<inertia>\s+data-inertia="")?>(?P<title>.*?)<\/title>/s',
+        $html,
+        $matches,
+    );
+
+    expect($matched)->toBe(1);
+
+    return [
+        'title' => html_entity_decode(
+            trim($matches['title']),
+            ENT_QUOTES,
+            'UTF-8',
+        ),
+        'isSsr' => $matches['inertia'] !== '',
+    ];
+}
 
 test(
     'admin and auth pages default to Bahasa Indonesia when no locale preference is stored',
@@ -35,20 +62,31 @@ test(
 
 test(
     'public website pages remain unaffected by admin locale preference',
-    function (string $routeName) {
+    function (string $routeName, string $expectedSsrTitle) {
         $response = $this->withSession([HandleLocale::SESSION_KEY => 'id'])
             ->withUnencryptedCookie(HandleLocale::COOKIE_NAME, 'id')
             ->get(route($routeName));
 
-        $response
-            ->assertOk()
-            ->assertSee('<html lang="en"', false)
-            ->assertSee('Nusavera - Secure Digital Product Studio', false);
+        $response->assertOk()->assertSee('<html lang="en"', false);
+
+        ['title' => $title, 'isSsr' => $isSsr] = extractHtmlTitle(
+            (string) $response->getContent(),
+        );
+
+        if ($isSsr) {
+            expect($title)->toBe($expectedSsrTitle);
+        } else {
+            expect($title)->toBe('Nusavera - Secure Digital Product Studio');
+        }
+
+        expect($title)
+            ->not->toContain('Nusavera CMS')
+            ->not->toContain('Laravel');
     },
 )->with([
-    'home' => ['home'],
-    'about' => ['about'],
-    'contact' => ['contact'],
+    'home' => ['home', 'Nusavera - Secure Digital Product Studio'],
+    'about' => ['about', 'About Nusavera - Secure Digital Product Studio'],
+    'contact' => ['contact', 'Contact Nusavera - Start a Project'],
 ]);
 
 test(
@@ -172,7 +210,54 @@ test(
 
 test(
     'admin html renders Nusavera CMS favicon tags and title without Laravel branding',
+    function (string $locale, string $expectedSsrTitle) {
+        $response = $this->withSession([
+            HandleLocale::SESSION_KEY => $locale,
+        ])->get(route('login'));
+
+        $response
+            ->assertOk()
+            ->assertSee('href="/favicon.ico"', false)
+            ->assertSee('href="/favicon-32x32.png"', false)
+            ->assertSee('href="/favicon-16x16.png"', false)
+            ->assertSee('href="/apple-touch-icon.png"', false)
+            ->assertDontSee('favicon.svg', false)
+            ->assertDontSee('<title>Laravel</title>', false);
+
+        ['title' => $title, 'isSsr' => $isSsr] = extractHtmlTitle(
+            (string) $response->getContent(),
+        );
+
+        if ($isSsr) {
+            expect($title)->toBe($expectedSsrTitle);
+        } else {
+            expect($title)->toBe('Nusavera CMS');
+        }
+
+        expect($title)->toContain('Nusavera CMS')->not->toContain('Laravel');
+    },
+)->with([
+    'indonesian default' => ['id', 'Masuk - Nusavera CMS'],
+    'english' => ['en', 'Log in - Nusavera CMS'],
+]);
+
+test(
+    'admin html preserves Nusavera CMS favicons and localized title when Inertia SSR responds',
     function () {
+        $this->app->instance(
+            Gateway::class,
+            new class implements Gateway
+            {
+                public function dispatch(array $page): ?SsrResponse
+                {
+                    return new SsrResponse(
+                        '<title data-inertia="">Masuk - Nusavera CMS</title>',
+                        '<div id="app" data-server-rendered="true"></div>',
+                    );
+                }
+            },
+        );
+
         $response = $this->get(route('login'));
 
         $response
@@ -182,6 +267,12 @@ test(
             ->assertSee('href="/favicon-16x16.png"', false)
             ->assertSee('href="/apple-touch-icon.png"', false)
             ->assertDontSee('favicon.svg', false)
-            ->assertSee('<title>Nusavera CMS</title>', false);
+            ->assertDontSee('<title>Laravel</title>', false);
+
+        ['title' => $title, 'isSsr' => $isSsr] = extractHtmlTitle(
+            (string) $response->getContent(),
+        );
+
+        expect($isSsr)->toBeTrue()->and($title)->toBe('Masuk - Nusavera CMS');
     },
 );
