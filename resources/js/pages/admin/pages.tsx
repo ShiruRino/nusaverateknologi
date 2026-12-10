@@ -1,20 +1,27 @@
-import { Head } from '@inertiajs/react';
-import { ExternalLink, FileText, Layers, Lock } from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import {
+    AlertCircle,
+    ArrowRight,
+    CheckCircle2,
+    Clock,
+    ExternalLink,
+    FileEdit,
+    Globe,
+    Layers,
+    Lock,
+    ShieldCheck,
+} from 'lucide-react';
 import { AdminPageHeader } from '@/components/admin/admin-page-header';
 import { AdminStatusBadge } from '@/components/admin/admin-status-badge';
-import {
-    AdminTableShell,
-    type AdminTableColumn,
-} from '@/components/admin/admin-table-shell';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { getFixedPageTranslationKeys, useAdminI18n } from '@/lib/admin-i18n';
+import { formatEditorDateTime } from '@/lib/page-editor-utils';
 import { dashboard } from '@/routes';
-import { index as pagesIndex } from '@/routes/admin/pages';
-import type { FixedPageSummary } from '@/types';
+import { edit as pageEdit, index as pagesIndex } from '@/routes/admin/pages';
+import type { ManagedPageSummary } from '@/types';
 
 interface AdminPagesProps {
-    fixedPages: FixedPageSummary[];
+    pages: ManagedPageSummary[];
 }
 
 const accentBars = [
@@ -23,16 +30,8 @@ const accentBars = [
     'bg-gradient-to-r from-[#083d8e] to-[#3b82f6]',
 ];
 
-export default function AdminPages({ fixedPages }: AdminPagesProps) {
-    const { t } = useAdminI18n();
-
-    const columns: AdminTableColumn[] = [
-        { key: 'page', label: t('admin.pages.col.page') },
-        { key: 'route', label: t('admin.pages.col.route') },
-        { key: 'essential', label: t('admin.pages.col.essential') },
-        { key: 'cms_status', label: t('admin.pages.col.status') },
-        { key: 'actions', label: t('admin.pages.col.actions'), align: 'right' },
-    ];
+export default function AdminPages({ pages }: AdminPagesProps) {
+    const { dateLocale, t } = useAdminI18n();
 
     return (
         <>
@@ -43,22 +42,30 @@ export default function AdminPages({ fixedPages }: AdminPagesProps) {
                     title={t('admin.pages.title')}
                     description={t('admin.pages.description')}
                     statusLabel={t('admin.pages.badge')}
-                    statusTone="pending"
-                    actions={
-                        <Button
-                            type="button"
-                            disabled
-                            className="h-10 rounded-full px-4 text-xs font-semibold"
-                        >
-                            <Layers className="size-3.5" />
-                            {t('admin.pages.actionBuilder')}
-                        </Button>
-                    }
+                    statusTone="brand"
                 />
 
-                {/* Top accent-cap cards inspired by reference list header */}
-                <section className="grid gap-4 md:grid-cols-3">
-                    {fixedPages.map((page, idx) => {
+                {/* Fixed Scope Information Callout */}
+                <div className="flex items-start gap-3 rounded-[20px] border border-brand-primary/25 bg-accent/60 p-4 dark:bg-accent/40">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary/15 text-brand-secondary dark:text-brand-primary">
+                        <ShieldCheck className="size-4" />
+                    </span>
+                    <div className="space-y-0.5">
+                        <p className="text-sm font-semibold text-foreground">
+                            {t('admin.pages.scopeTitle')}
+                        </p>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                            {t('admin.pages.scopeDesc')}
+                        </p>
+                    </div>
+                </div>
+
+                {/* Fixed 3-Page Cards */}
+                <section
+                    className="grid gap-5 lg:grid-cols-3"
+                    aria-label={t('admin.pages.title')}
+                >
+                    {pages.map((page, idx) => {
                         const pageKeys = getFixedPageTranslationKeys(page.key);
                         const localizedTitle = pageKeys
                             ? t(pageKeys.titleKey)
@@ -67,146 +74,225 @@ export default function AdminPages({ fixedPages }: AdminPagesProps) {
                             ? t(pageKeys.summaryKey)
                             : page.summary;
 
+                        const draftUpdatedLabel = formatEditorDateTime(
+                            page.draft_updated_at,
+                            dateLocale,
+                        );
+                        const publishedAtLabel = formatEditorDateTime(
+                            page.published_at,
+                            dateLocale,
+                        );
+
                         return (
-                            <div
+                            <article
                                 key={page.key}
-                                className="overflow-hidden rounded-[20px] border border-border/80 bg-card shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] dark:shadow-none"
+                                data-test={`page-card-${page.key}`}
+                                className="flex flex-col justify-between overflow-hidden rounded-[20px] border border-border/80 bg-card shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] dark:shadow-none"
                             >
-                                <div
-                                    className={`flex items-center justify-between px-5 py-3 text-white ${accentBars[idx % accentBars.length]}`}
-                                >
-                                    <span className="text-sm font-semibold">
-                                        {t('admin.pages.pageCardTitle', {
-                                            page: localizedTitle,
-                                        })}
-                                    </span>
-                                    <code className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-medium text-white">
-                                        {page.path}
-                                    </code>
+                                <div>
+                                    {/* Gradient Accent Header */}
+                                    <div
+                                        className={`flex items-center justify-between gap-2 px-5 py-3.5 text-white ${accentBars[idx % accentBars.length]}`}
+                                    >
+                                        <div className="min-w-0">
+                                            <h2 className="truncate text-base font-semibold">
+                                                {t(
+                                                    'admin.pages.pageCardTitle',
+                                                    {
+                                                        page: localizedTitle,
+                                                    },
+                                                )}
+                                            </h2>
+                                            <p className="text-[11px] text-white/80">
+                                                {t('admin.pages.documentKey')}{' '}
+                                                <code className="font-mono">
+                                                    {page.key}
+                                                </code>
+                                            </p>
+                                        </div>
+                                        <code className="shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium text-white">
+                                            {page.path}
+                                        </code>
+                                    </div>
+
+                                    {/* Card Content */}
+                                    <div className="space-y-4 p-5">
+                                        <p className="text-xs leading-relaxed text-muted-foreground">
+                                            {localizedSummary}
+                                        </p>
+
+                                        {/* Publication & Sync Status Badges */}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {!page.has_document ? (
+                                                <AdminStatusBadge tone="neutral">
+                                                    <AlertCircle className="size-3" />
+                                                    {t(
+                                                        'admin.pages.status.missingDoc',
+                                                    )}
+                                                </AdminStatusBadge>
+                                            ) : page.is_published ? (
+                                                <AdminStatusBadge tone="ready">
+                                                    <Globe className="size-3" />
+                                                    {t(
+                                                        'admin.pages.status.published',
+                                                    )}
+                                                </AdminStatusBadge>
+                                            ) : (
+                                                <AdminStatusBadge tone="pending">
+                                                    <AlertCircle className="size-3" />
+                                                    {t(
+                                                        'admin.pages.status.unpublished',
+                                                    )}
+                                                </AdminStatusBadge>
+                                            )}
+
+                                            {page.has_document ? (
+                                                !page.has_draft ? (
+                                                    <AdminStatusBadge tone="neutral">
+                                                        {t(
+                                                            'admin.pages.sync.noDraft',
+                                                        )}
+                                                    </AdminStatusBadge>
+                                                ) : page.has_unpublished_changes ? (
+                                                    <AdminStatusBadge tone="pending">
+                                                        {t(
+                                                            'admin.pages.sync.dirty',
+                                                        )}
+                                                    </AdminStatusBadge>
+                                                ) : (
+                                                    <AdminStatusBadge tone="brand">
+                                                        <CheckCircle2 className="size-3" />
+                                                        {t(
+                                                            'admin.pages.sync.synced',
+                                                        )}
+                                                    </AdminStatusBadge>
+                                                )
+                                            ) : null}
+                                        </div>
+
+                                        {/* Metadata Details */}
+                                        <dl className="space-y-2.5 rounded-2xl border border-border/70 bg-muted/25 p-3.5 text-xs">
+                                            <div className="flex items-center justify-between gap-3">
+                                                <dt className="flex items-center gap-1.5 text-muted-foreground">
+                                                    <Lock className="size-3.5 text-brand-primary" />
+                                                    {t(
+                                                        'admin.pages.meta.essential',
+                                                    )}
+                                                </dt>
+                                                <dd>
+                                                    <code className="rounded bg-background px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+                                                        {page.essential_section}
+                                                    </code>
+                                                </dd>
+                                            </div>
+
+                                            <div className="flex items-center justify-between gap-3">
+                                                <dt className="flex items-center gap-1.5 text-muted-foreground">
+                                                    <Layers className="size-3.5 text-brand-primary" />
+                                                    {t(
+                                                        'admin.pages.meta.sections',
+                                                    )}
+                                                </dt>
+                                                <dd className="font-medium text-foreground tabular-nums">
+                                                    {page.has_draft
+                                                        ? t(
+                                                              'admin.pages.meta.sectionsCount',
+                                                              {
+                                                                  total: page.draft_section_count,
+                                                                  visible:
+                                                                      page.draft_visible_section_count,
+                                                              },
+                                                          )
+                                                        : '—'}
+                                                </dd>
+                                            </div>
+
+                                            <div className="flex flex-col gap-0.5 border-t border-border/60 pt-2">
+                                                <dt className="flex items-center gap-1.5 text-muted-foreground">
+                                                    <Clock className="size-3.5" />
+                                                    {t(
+                                                        'admin.pages.meta.draftUpdated',
+                                                    )}
+                                                </dt>
+                                                <dd className="font-medium text-foreground">
+                                                    {draftUpdatedLabel ??
+                                                        t(
+                                                            'admin.pages.meta.notAvailable',
+                                                        )}
+                                                    {page.draft_updated_by ? (
+                                                        <span className="ml-1 font-normal text-muted-foreground">
+                                                            (
+                                                            {t(
+                                                                'admin.pages.meta.updatedBy',
+                                                                {
+                                                                    name: page.draft_updated_by,
+                                                                },
+                                                            )}
+                                                            )
+                                                        </span>
+                                                    ) : null}
+                                                </dd>
+                                            </div>
+
+                                            <div className="flex flex-col gap-0.5 border-t border-border/60 pt-2">
+                                                <dt className="text-muted-foreground">
+                                                    {t(
+                                                        'admin.pages.meta.publishedAt',
+                                                    )}
+                                                </dt>
+                                                <dd className="font-medium text-foreground">
+                                                    {publishedAtLabel ??
+                                                        t(
+                                                            'admin.pages.meta.notPublishedYet',
+                                                        )}
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </div>
                                 </div>
-                                <div className="space-y-3 p-5">
-                                    <p className="text-xs leading-relaxed text-muted-foreground">
-                                        {localizedSummary}
-                                    </p>
-                                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-                                            <Lock className="size-3.5 text-brand-primary" />
-                                            {page.essential_section}
-                                        </span>
+
+                                {/* Actions Footer */}
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/75 bg-muted/15 px-5 py-3.5">
+                                    <Button
+                                        size="sm"
+                                        asChild
+                                        className="h-9 rounded-full px-4 text-xs font-semibold"
+                                        data-test={`edit-page-${page.key}`}
+                                    >
+                                        <Link
+                                            href={pageEdit.url(page.key)}
+                                            prefetch
+                                        >
+                                            <FileEdit className="size-3.5" />
+                                            {page.has_document && page.has_draft
+                                                ? t('admin.pages.action.edit')
+                                                : t(
+                                                      'admin.pages.action.inspect',
+                                                  )}
+                                            <ArrowRight className="size-3.5" />
+                                        </Link>
+                                    </Button>
+
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        asChild
+                                        className="h-9 rounded-full px-3 text-xs text-brand-secondary hover:text-brand-primary dark:text-brand-primary"
+                                    >
                                         <a
                                             href={page.path}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-secondary transition-colors hover:text-brand-primary dark:text-brand-primary"
                                         >
                                             {t('admin.pages.viewLive')}
-                                            <ExternalLink className="size-3" />
+                                            <ExternalLink className="size-3.5" />
                                         </a>
-                                    </div>
+                                    </Button>
                                 </div>
-                            </div>
+                            </article>
                         );
                     })}
                 </section>
-
-                {/* Reference-styled table for fixed pages */}
-                <AdminTableShell
-                    searchPlaceholder={t('admin.pages.searchPlaceholder')}
-                    countLabel={t('admin.pages.countLabel', {
-                        count: fixedPages.length,
-                    })}
-                    filterChips={[
-                        t('admin.pages.filter.fixedScope'),
-                        t('admin.pages.filter.snapshotPending'),
-                    ]}
-                    columns={columns}
-                    hasRows={fixedPages.length > 0}
-                    paginationLabel={t('table.paginationRange', {
-                        count: fixedPages.length,
-                    })}
-                >
-                    {fixedPages.map((page) => {
-                        const pageKeys = getFixedPageTranslationKeys(page.key);
-                        const localizedTitle = pageKeys
-                            ? t(pageKeys.titleKey)
-                            : page.title;
-
-                        return (
-                            <tr
-                                key={page.key}
-                                className="transition-colors hover:bg-muted/30"
-                            >
-                                <td className="px-4 py-4 sm:px-5">
-                                    <Checkbox
-                                        disabled
-                                        aria-label={t('admin.pages.selectRow', {
-                                            page: localizedTitle,
-                                        })}
-                                    />
-                                </td>
-                                <td className="px-4 py-4 sm:px-5">
-                                    <div className="flex items-center gap-3">
-                                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                                            <FileText className="size-4" />
-                                        </span>
-                                        <div>
-                                            <p className="font-semibold text-foreground">
-                                                {localizedTitle}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {t('admin.pages.documentKey')}{' '}
-                                                <code>{page.key}</code>
-                                            </p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-4 py-4 sm:px-5">
-                                    <code className="rounded-lg bg-muted px-2 py-1 text-xs font-medium text-foreground">
-                                        {page.path}
-                                    </code>
-                                </td>
-                                <td className="px-4 py-4 sm:px-5">
-                                    <AdminStatusBadge tone="brand">
-                                        {page.essential_section}
-                                    </AdminStatusBadge>
-                                </td>
-                                <td className="px-4 py-4 sm:px-5">
-                                    <AdminStatusBadge tone="pending">
-                                        {t('admin.pages.statusPending')}
-                                    </AdminStatusBadge>
-                                </td>
-                                <td className="px-4 py-4 text-right sm:px-5">
-                                    <div className="inline-flex items-center justify-end gap-2">
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            disabled
-                                            className="h-8 rounded-full px-3 text-xs"
-                                        >
-                                            {t('admin.pages.editSections')}
-                                        </Button>
-                                        <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            asChild
-                                            className="h-8 rounded-full px-3 text-xs text-brand-secondary hover:text-brand-primary dark:text-brand-primary"
-                                        >
-                                            <a
-                                                href={page.path}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                {t('admin.pages.live')}
-                                                <ExternalLink className="size-3.5" />
-                                            </a>
-                                        </Button>
-                                    </div>
-                                </td>
-                            </tr>
-                        );
-                    })}
-                </AdminTableShell>
             </div>
         </>
     );

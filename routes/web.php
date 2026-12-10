@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Admin\AdminPageController;
 use App\Http\Controllers\Admin\MediaLibraryController;
+use App\Http\Controllers\Admin\PageManagementController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicPageController;
+use App\Models\ContentDocument;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicPageController::class, 'home'])->name('home');
@@ -29,9 +31,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('admin')
         ->name('admin.')
         ->group(function () {
-            Route::get('pages', [AdminPageController::class, 'pages'])->name(
-                'pages.index',
-            );
+            Route::get('pages', [
+                PageManagementController::class,
+                'index',
+            ])->name('pages.index');
+            Route::get('pages/{key}/edit', [
+                PageManagementController::class,
+                'edit',
+            ])
+                ->whereIn('key', ContentDocument::PAGE_KEYS)
+                ->name('pages.edit');
             Route::get('media', [MediaLibraryController::class, 'index'])->name(
                 'media.index',
             );

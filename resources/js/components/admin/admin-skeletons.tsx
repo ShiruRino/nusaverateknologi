@@ -1,6 +1,11 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-export type AdminSkeletonVariant = 'dashboard' | 'table' | 'media' | 'content';
+export type AdminSkeletonVariant =
+    | 'dashboard'
+    | 'table'
+    | 'media'
+    | 'editor'
+    | 'content';
 
 export function AdminPageHeaderSkeleton() {
     return (
@@ -207,6 +212,55 @@ export function AdminMediaGridSkeleton() {
     );
 }
 
+export function AdminPageEditorSkeleton() {
+    return (
+        <div
+            className="flex flex-1 flex-col gap-6"
+            data-test="admin-skeleton-editor"
+        >
+            <AdminPageHeaderSkeleton />
+
+            <div className="grid gap-4 md:grid-cols-3">
+                {Array.from({ length: 3 }).map((_, index) => (
+                    <div
+                        key={index}
+                        className="space-y-2 rounded-[20px] border border-border/80 bg-card p-4"
+                    >
+                        <Skeleton className="h-3.5 w-28" />
+                        <Skeleton className="h-5 w-40" />
+                        <Skeleton className="h-3 w-32" />
+                    </div>
+                ))}
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-12">
+                <div className="space-y-3 rounded-[20px] border border-border/80 bg-card p-5 lg:col-span-5 xl:col-span-4">
+                    <Skeleton className="h-5 w-36" />
+                    {Array.from({ length: 5 }).map((_, index) => (
+                        <div
+                            key={index}
+                            className="space-y-2 rounded-2xl border border-border/75 p-3.5"
+                        >
+                            <Skeleton className="h-4 w-40" />
+                            <Skeleton className="h-3 w-28" />
+                        </div>
+                    ))}
+                </div>
+
+                <div className="space-y-4 rounded-[20px] border border-border/80 bg-card p-5 lg:col-span-7 xl:col-span-8">
+                    <div className="flex items-center justify-between gap-3">
+                        <Skeleton className="h-6 w-48" />
+                        <Skeleton className="h-6 w-24 rounded-full" />
+                    </div>
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-28 w-full rounded-2xl" />
+                    <Skeleton className="h-28 w-full rounded-2xl" />
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export function AdminPageContentSkeleton() {
     return (
         <div
@@ -247,6 +301,8 @@ export function AdminRouteSkeleton({
             return <AdminTableSkeleton />;
         case 'media':
             return <AdminMediaGridSkeleton />;
+        case 'editor':
+            return <AdminPageEditorSkeleton />;
         case 'content':
         default:
             return <AdminPageContentSkeleton />;

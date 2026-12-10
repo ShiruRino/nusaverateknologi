@@ -4,23 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\PageContentSnapshotService;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AdminPageController extends Controller
 {
+    public function __construct(
+        private readonly PageContentSnapshotService $snapshotService,
+    ) {}
+
     public function dashboard(): Response
     {
         return Inertia::render('dashboard', [
             'adminUsersCount' => User::query()->count(),
-            'fixedPages' => $this->fixedPagesMetadata(),
-        ]);
-    }
-
-    public function pages(): Response
-    {
-        return Inertia::render('admin/pages', [
-            'fixedPages' => $this->fixedPagesMetadata(),
+            'fixedPages' => $this->snapshotService->fixedPagesMetadata(),
         ]);
     }
 
@@ -32,7 +30,7 @@ class AdminPageController extends Controller
     public function preview(): Response
     {
         return Inertia::render('admin/preview', [
-            'fixedPages' => $this->fixedPagesMetadata(),
+            'fixedPages' => $this->snapshotService->fixedPagesMetadata(),
         ]);
     }
 
@@ -67,50 +65,12 @@ class AdminPageController extends Controller
     public function seo(): Response
     {
         return Inertia::render('admin/seo', [
-            'fixedPages' => $this->fixedPagesMetadata(),
+            'fixedPages' => $this->snapshotService->fixedPagesMetadata(),
         ]);
     }
 
     public function settings(): Response
     {
         return Inertia::render('admin/settings');
-    }
-
-    /**
-     * Fixed CMS v1 public pages metadata (structural architecture facts).
-     *
-     * @return list<array{
-     *     key: string,
-     *     title: string,
-     *     path: string,
-     *     essential_section: string,
-     *     summary: string
-     * }>
-     */
-    private function fixedPagesMetadata(): array
-    {
-        return [
-            [
-                'key' => 'home',
-                'title' => 'Home',
-                'path' => '/',
-                'essential_section' => 'hero_carousel',
-                'summary' => 'Hero carousel, services, work process, tech stack, portfolio & flagship products, advantages, and call to action.',
-            ],
-            [
-                'key' => 'about',
-                'title' => 'About',
-                'path' => '/about',
-                'essential_section' => 'about_hero',
-                'summary' => 'About hero, studio introduction, vision & mission, and company values.',
-            ],
-            [
-                'key' => 'contact',
-                'title' => 'Contact',
-                'path' => '/contact',
-                'essential_section' => 'contact',
-                'summary' => 'Core contact details, interactive Leaflet map, and inquiry submission card.',
-            ],
-        ];
     }
 }

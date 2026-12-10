@@ -12,7 +12,7 @@ import { toUrl } from '@/lib/utils';
 import type { NavGroup } from '@/types';
 
 export function NavMain({ groups }: { groups: NavGroup[] }) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { currentUrl, isCurrentUrl } = useCurrentUrl();
 
     return (
         <>
@@ -23,8 +23,14 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
                     </SidebarGroupLabel>
                     <SidebarMenu className="gap-1">
                         {group.items.map((item) => {
+                            const itemPath =
+                                toUrl(item.href)
+                                    .split('?')[0]
+                                    .replace(/\/+$/, '') || '/';
                             const active = !item.external
-                                ? isCurrentUrl(item.href)
+                                ? isCurrentUrl(item.href) ||
+                                  (itemPath !== '/' &&
+                                      currentUrl.startsWith(`${itemPath}/`))
                                 : false;
 
                             return (

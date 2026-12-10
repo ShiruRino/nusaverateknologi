@@ -4,12 +4,12 @@ import type { AdminSkeletonVariant } from '@/components/admin/admin-skeletons';
 
 const PUBLIC_PATHS = new Set(['/', '/about', '/contact']);
 const TABLE_PATHS = new Set([
-    '/admin/pages',
     '/admin/inquiries',
     '/admin/activity',
     '/admin/users',
     '/admin/seo',
 ]);
+const PAGE_EDITOR_PATTERN = /^\/admin\/pages\/[^/]+\/edit$/;
 
 function normalizePathname(rawUrl: URL | string): string {
     if (rawUrl instanceof URL) {
@@ -36,6 +36,10 @@ function resolveSkeletonVariant(pathname: string): AdminSkeletonVariant {
 
     if (pathname === '/admin/media') {
         return 'media';
+    }
+
+    if (PAGE_EDITOR_PATTERN.test(pathname)) {
+        return 'editor';
     }
 
     if (TABLE_PATHS.has(pathname)) {

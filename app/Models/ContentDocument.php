@@ -29,6 +29,17 @@ class ContentDocument extends Model
     public const string TYPE_GLOBAL_SETTINGS = 'global_settings';
 
     /**
+     * Fixed public page document keys manageable via Page Management & Editor.
+     *
+     * @var list<string>
+     */
+    public const array PAGE_KEYS = [
+        self::KEY_HOME,
+        self::KEY_ABOUT,
+        self::KEY_CONTACT,
+    ];
+
+    /**
      * Fixed CMS document registry mapping key => type.
      *
      * @var array<string, string>

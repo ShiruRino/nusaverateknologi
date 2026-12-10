@@ -8,6 +8,70 @@ export interface FixedPageSummary {
     summary: string;
 }
 
+export interface ManagedPageSummary extends FixedPageSummary {
+    has_document: boolean;
+    has_draft: boolean;
+    is_published: boolean;
+    has_unpublished_changes: boolean;
+    draft_section_count: number;
+    draft_visible_section_count: number;
+    published_section_count: number;
+    draft_updated_at: string | null;
+    draft_updated_by: string | null;
+    published_at: string | null;
+    published_updated_at: string | null;
+}
+
+export interface PageEditorPageInfo extends FixedPageSummary {
+    has_document: boolean;
+    has_draft: boolean;
+    is_published: boolean;
+    has_unpublished_changes: boolean;
+}
+
+export interface EditorSectionEnvelope {
+    id: string;
+    type: string;
+    layout: string;
+    is_visible: boolean;
+    data: Record<string, unknown>;
+}
+
+export interface PageEditorDraftSnapshot {
+    id: number;
+    state: 'draft';
+    updated_at: string | null;
+    updated_by: string | null;
+    content: {
+        schema_version: number;
+        seo: {
+            title: string;
+            description: string;
+        };
+        page_subtitle: string;
+        sections: EditorSectionEnvelope[];
+    };
+}
+
+export interface PageEditorPublishedSnapshot {
+    id: number;
+    state: 'published';
+    published_at: string | null;
+    updated_at: string | null;
+    updated_by: string | null;
+    section_count: number;
+    visible_section_count: number;
+}
+
+export interface EditorMediaReference {
+    id: number;
+    original_name: string;
+    mime_type: string;
+    size: number;
+    alt_text: string;
+    url: string;
+}
+
 export interface AdminUserSummary {
     id: number;
     name: string;
