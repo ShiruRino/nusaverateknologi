@@ -390,3 +390,28 @@ test('public pages remain unaffected and accessible to guests without leaking cm
     $this->get(route('about'))->assertOk();
     $this->get(route('contact'))->assertOk();
 });
+
+test('page editor resolves all draft media references for builder forms and does not expose draft persistence in nsv-04c2', function () {
+    Storage::fake(CmsContentSeeder::MEDIA_DISK);
+    $this->seed(CmsContentSeeder::class);
+
+    $admin = User::factory()->create();
+
+    foreach (ContentDocument::PAGE_KEYS as $key) {
+        $document = ContentDocument::query()->where('key', $key)->firstOrFail();
+        $expectedMediaIds = CmsContentSeeder::extractMediaIds($document->draftSnapshot->content);
+
+        $response = $this->actingAs($admin)->get(route('admin.pages.edit', $key));
+        $response->assertOk();
+
+        $response->assertInertia(function (Assert $page) use ($expectedMediaIds) {
+            foreach ($expectedMediaIds as $mediaId) {
+                $page->has("mediaReferences.{$mediaId}.url");
+            }
+        });
+
+        $this->actingAs($admin)
+            ->put("/admin/pages/{$key}/draft", ['content' => []])
+            ->assertNotFound();
+    }
+});

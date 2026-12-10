@@ -200,7 +200,7 @@ const id = {
     'admin.pageEditor.pageSubtitle': 'Label Rel Kanan (page_subtitle)',
     'admin.pageEditor.sectionsPanelTitle': 'Susunan Section Draf',
     'admin.pageEditor.sectionsPanelDesc':
-        'Pilih section untuk memeriksa struktur dan isi konten aktual.',
+        'Kelola urutan, visibilitas, penambahan, duplikasi, dan pilih section untuk diedit.',
     'admin.pageEditor.sectionsCount': ':count section',
     'admin.pageEditor.sectionOrder': 'Section :index',
     'admin.pageEditor.essentialBadge': 'Wajib',
@@ -211,7 +211,7 @@ const id = {
     'admin.pageEditor.inspectorFooterNote':
         'Area ini disiapkan sebagai wadah form terstruktur per tipe section pada NSV-04C2.',
     'admin.pageEditor.essentialProtectionNote':
-        'Section ini adalah section wajib untuk halaman :page. Section wajib tidak dapat dihapus atau disembunyikan.',
+        'Section ini adalah section wajib untuk halaman :page. Section wajib tidak dapat dihapus, diduplikasi, dipindahkan, atau disembunyikan.',
     'admin.pageEditor.field.sectionId': 'ID Section (UUID)',
     'admin.pageEditor.field.sectionType': 'Tipe Section',
     'admin.pageEditor.field.layoutVariant': 'Varian Layout',
@@ -316,6 +316,105 @@ const id = {
     'admin.pageEditor.layout.image_left': 'Gambar Kiri',
     'admin.pageEditor.layout.image_right': 'Gambar Kanan',
     'admin.pageEditor.layout.text_only': 'Hanya Teks',
+    'admin.pageEditor.builderTitle':
+        'Structured Section Builder (Sesi Lokal · NSV-04C2)',
+    'admin.pageEditor.builderDesc':
+        'Edit metadata SEO, susunan section, layout, visibilitas, item berulang, dan referensi media secara interaktif. Perubahan disimpan di state lokal editor dan belum ditulis ke database hingga endpoint PUT /admin/pages/{key}/draft diaktifkan pada NSV-04C3.',
+    'admin.pageEditor.localStatus.dirty': 'Perubahan Lokal Belum Disimpan',
+    'admin.pageEditor.localStatus.clean': 'Belum Ada Perubahan Lokal',
+    'admin.pageEditor.saveDraftPending': 'Simpan Draf (NSV-04C3)',
+    'admin.pageEditor.resetLocal': 'Reset Perubahan Lokal',
+    'admin.pageEditor.resetDialog.title': 'Reset Perubahan Lokal?',
+    'admin.pageEditor.resetDialog.desc':
+        'Semua perubahan lokal pada halaman :page akan dibuang dan dikembalikan ke snapshot draf awal yang dimuat dari database.',
+    'admin.pageEditor.resetDialog.confirm': 'Ya, Reset ke Draf Awal',
+    'admin.pageEditor.leaveDialog.title': 'Perubahan Lokal Belum Disimpan',
+    'admin.pageEditor.leaveDialog.desc':
+        'Anda memiliki perubahan lokal di editor halaman :page yang belum disimpan ke database. Jika keluar sekarang, perubahan tersebut akan hilang.',
+    'admin.pageEditor.leaveDialog.stay': 'Tetap di Editor',
+    'admin.pageEditor.leaveDialog.leave': 'Buang Perubahan & Keluar',
+    'admin.pageEditor.addSection': 'Tambah Section',
+    'admin.pageEditor.addSectionDialog.title': 'Tambah Section Baru',
+    'admin.pageEditor.addSectionDialog.desc':
+        'Pilih tipe section yang diizinkan untuk halaman :page sesuai schema CMS v1.',
+    'admin.pageEditor.addSectionDialog.defaultLayout': 'Layout awal: :layout',
+    'admin.pageEditor.deleteSectionDialog.title': 'Hapus Section?',
+    'admin.pageEditor.deleteSectionDialog.desc':
+        'Section ":name" beserta seluruh data dan item di dalamnya akan dihapus dari susunan lokal halaman ini.',
+    'admin.pageEditor.deleteSectionDialog.confirm': 'Ya, Hapus Section',
+    'admin.pageEditor.action.moveUp': 'Naikkan urutan',
+    'admin.pageEditor.action.moveDown': 'Turunkan urutan',
+    'admin.pageEditor.action.duplicate': 'Duplikat',
+    'admin.pageEditor.action.delete': 'Hapus',
+    'admin.pageEditor.action.toggleVisible': 'Ubah visibilitas',
+    'admin.pageEditor.action.addItem': 'Tambah Item',
+    'admin.pageEditor.action.addSlide': 'Tambah Slide',
+    'admin.pageEditor.action.addMission': 'Tambah Poin Misi',
+    'admin.pageEditor.action.addPhoto': 'Tambah Foto',
+    'admin.pageEditor.action.chooseMedia': 'Pilih Media',
+    'admin.pageEditor.action.replaceMedia': 'Ganti Media',
+    'admin.pageEditor.action.clearMedia': 'Kosongkan Media',
+    'admin.pageEditor.form.modeBadge': 'Edit Lokal',
+    'admin.pageEditor.form.optionalBadge': 'Opsional',
+    'admin.pageEditor.form.noMediaSelected': 'Belum ada media dipilih',
+    'admin.pageEditor.form.mediaPickerHint':
+        'Pilih aset gambar tervalidasi dari Pustaka Media.',
+    'admin.pageEditor.form.enableCta': 'Aktifkan tombol CTA',
+    'admin.pageEditor.form.ctaLabel': 'Label Tombol',
+    'admin.pageEditor.form.ctaUrl': 'URL Tautan',
+    'admin.pageEditor.form.safeUrlHint':
+        'Gunakan path /..., anchor #..., https://, http://, mailto:, atau tel:.',
+    'admin.pageEditor.form.richTextBlockHint':
+        'Tag diizinkan: <p>, <br>, <strong>, <em>, <ul>, <ol>, <li>, <a href="...">. Markup berbahaya disaring otomatis.',
+    'admin.pageEditor.form.richTextInlineHint':
+        'Hanya format inline <strong> dan <em> yang diizinkan.',
+    'admin.pageEditor.form.richTextClean': 'Sanitasi Markup',
+    'admin.pageEditor.form.richTextSource': 'Editor HTML Terbatas',
+    'admin.pageEditor.form.richTextRendered': 'Pratinjau Aman',
+    'admin.pageEditor.form.heroExtrasTitle':
+        'Opsi Rel & Koordinat Hero (Opsional)',
+    'admin.pageEditor.form.aboutHeroTitleHint':
+        'Gunakan baris baru (Enter) untuk memecah judul hero menjadi beberapa baris.',
+    'admin.pageEditor.form.contactGlobalNote':
+        'Email, alamat studio, koordinat peta, dan ikon marker dikelola terpusat di Pengaturan Global (site_settings).',
+    'admin.pageEditor.form.textOnlyMediaNote':
+        'Varian layout "Hanya Teks" menyembunyikan gambar di halaman publik.',
+    'admin.pageEditor.form.clientsEmptyVisibleHint':
+        'Section Klien aktif tampil tetapi belum memiliki item logo. Tambahkan minimal 1 klien atau sembunyikan section ini.',
+    'admin.pageEditor.form.itemActive': 'Aktif di Publik',
+    'admin.pageEditor.form.itemIndex': 'Item #:index',
+    'admin.pageEditor.form.slideIndex': 'Slide #:index',
+    'admin.pageEditor.form.photoIndex': 'Foto #:index',
+    'admin.pageEditor.form.missionIndex': 'Misi #:index',
+    'admin.pageEditor.form.limitLabel': 'Maks :max item',
+    'admin.pageEditor.form.validationSummary': ':count catatan perlu diperiksa',
+    'admin.pageEditor.form.validationClean': 'Sesuai aturan schema',
+    'admin.pageEditor.validation.required':
+        'Wajib diisi dan tidak boleh kosong.',
+    'admin.pageEditor.validation.maxLength':
+        'Melebihi batas maksimal :max karakter.',
+    'admin.pageEditor.validation.range': 'Nilai harus di antara :min dan :max.',
+    'admin.pageEditor.validation.invalidUrl':
+        'URL harus berupa path /, #anchor, https://, http://, mailto:, atau tel:.',
+    'admin.pageEditor.validation.mediaRequired':
+        'Pilih aset media dari Pustaka Media.',
+    'admin.pageEditor.validation.minItems': 'Minimal harus terdapat :min item.',
+    'admin.pageEditor.validation.activeSlideRequired':
+        'Minimal 1 slide hero harus berstatus aktif.',
+    'admin.pageEditor.validation.clientsVisibleEmpty':
+        'Tambahkan minimal 1 klien saat section Klien tampil.',
+    'admin.pageEditor.prop.label': 'Label',
+    'admin.pageEditor.prop.name': 'Nama',
+    'admin.pageEditor.prop.bodyHtml': 'Isi Konten Terformat (body_html)',
+    'admin.pageEditor.prop.textHtml': 'Teks Poin Misi (text_html)',
+    'admin.pageEditor.prop.buttonLabel': 'Label Tombol',
+    'admin.pageEditor.prop.buttonUrl': 'URL Tombol',
+    'admin.pageEditor.prop.locationBadgeLabel': 'Label Lencana Lokasi',
+    'admin.pageEditor.prop.locationBadgeUrl': 'URL Lencana Lokasi',
+    'admin.pageEditor.prop.coordinateLat': 'Koordinat Latitude',
+    'admin.pageEditor.prop.coordinateLng': 'Koordinat Longitude',
+    'admin.pageEditor.prop.exploreLabel': 'Label Tautan Eksplorasi',
+    'admin.pageEditor.prop.exploreUrl': 'URL Tautan Eksplorasi',
 
     // Admin Pages: Media
     'admin.media.title': 'Pustaka Media',
@@ -957,7 +1056,7 @@ const en: Record<AdminTranslationKey, string> = {
     'admin.pageEditor.pageSubtitle': 'Right Rail Label (page_subtitle)',
     'admin.pageEditor.sectionsPanelTitle': 'Draft Section Order',
     'admin.pageEditor.sectionsPanelDesc':
-        'Select a section to inspect its structure and current draft content.',
+        'Reorder, toggle visibility, add, duplicate, or select a section to edit.',
     'admin.pageEditor.sectionsCount': ':count sections',
     'admin.pageEditor.sectionOrder': 'Section :index',
     'admin.pageEditor.essentialBadge': 'Essential',
@@ -968,7 +1067,7 @@ const en: Record<AdminTranslationKey, string> = {
     'admin.pageEditor.inspectorFooterNote':
         'This panel is structured to host interactive section editing forms in NSV-04C2.',
     'admin.pageEditor.essentialProtectionNote':
-        'This is the protected essential section for :page. Essential sections cannot be deleted or hidden.',
+        'This is the protected essential section for :page. Essential sections cannot be deleted, duplicated, moved, or hidden.',
     'admin.pageEditor.field.sectionId': 'Section ID (UUID)',
     'admin.pageEditor.field.sectionType': 'Section Type',
     'admin.pageEditor.field.layoutVariant': 'Layout Variant',
@@ -1073,6 +1172,105 @@ const en: Record<AdminTranslationKey, string> = {
     'admin.pageEditor.layout.image_left': 'Image Left',
     'admin.pageEditor.layout.image_right': 'Image Right',
     'admin.pageEditor.layout.text_only': 'Text Only',
+    'admin.pageEditor.builderTitle':
+        'Structured Section Builder (Local Session · NSV-04C2)',
+    'admin.pageEditor.builderDesc':
+        'Edit SEO metadata, section structure, layout variants, visibility, repeatable items, and media references interactively. Edits stay in local editor state and are not saved to the database until PUT /admin/pages/{key}/draft is activated in NSV-04C3.',
+    'admin.pageEditor.localStatus.dirty': 'Unsaved Local Changes',
+    'admin.pageEditor.localStatus.clean': 'No Local Changes',
+    'admin.pageEditor.saveDraftPending': 'Save Draft (NSV-04C3)',
+    'admin.pageEditor.resetLocal': 'Reset Local Changes',
+    'admin.pageEditor.resetDialog.title': 'Reset Local Changes?',
+    'admin.pageEditor.resetDialog.desc':
+        'All unsaved local edits on :page will be discarded and reverted to the initial draft snapshot loaded from the database.',
+    'admin.pageEditor.resetDialog.confirm': 'Yes, Reset to Loaded Draft',
+    'admin.pageEditor.leaveDialog.title': 'Unsaved Local Changes',
+    'admin.pageEditor.leaveDialog.desc':
+        'You have local edits in the :page editor that have not been saved to the database. Leaving now will discard these local edits.',
+    'admin.pageEditor.leaveDialog.stay': 'Stay on Editor',
+    'admin.pageEditor.leaveDialog.leave': 'Discard Changes & Leave',
+    'admin.pageEditor.addSection': 'Add Section',
+    'admin.pageEditor.addSectionDialog.title': 'Add New Section',
+    'admin.pageEditor.addSectionDialog.desc':
+        'Choose a section type permitted for the :page page under CMS v1 schema rules.',
+    'admin.pageEditor.addSectionDialog.defaultLayout':
+        'Default layout: :layout',
+    'admin.pageEditor.deleteSectionDialog.title': 'Delete Section?',
+    'admin.pageEditor.deleteSectionDialog.desc':
+        'The ":name" section and all of its nested items will be removed from this local page draft.',
+    'admin.pageEditor.deleteSectionDialog.confirm': 'Yes, Delete Section',
+    'admin.pageEditor.action.moveUp': 'Move up',
+    'admin.pageEditor.action.moveDown': 'Move down',
+    'admin.pageEditor.action.duplicate': 'Duplicate',
+    'admin.pageEditor.action.delete': 'Delete',
+    'admin.pageEditor.action.toggleVisible': 'Toggle visibility',
+    'admin.pageEditor.action.addItem': 'Add Item',
+    'admin.pageEditor.action.addSlide': 'Add Slide',
+    'admin.pageEditor.action.addMission': 'Add Mission Item',
+    'admin.pageEditor.action.addPhoto': 'Add Photo',
+    'admin.pageEditor.action.chooseMedia': 'Choose Media',
+    'admin.pageEditor.action.replaceMedia': 'Replace Media',
+    'admin.pageEditor.action.clearMedia': 'Clear Media',
+    'admin.pageEditor.form.modeBadge': 'Local Edit',
+    'admin.pageEditor.form.optionalBadge': 'Optional',
+    'admin.pageEditor.form.noMediaSelected': 'No media selected',
+    'admin.pageEditor.form.mediaPickerHint':
+        'Choose a validated asset from the Media Library.',
+    'admin.pageEditor.form.enableCta': 'Enable CTA button',
+    'admin.pageEditor.form.ctaLabel': 'Button Label',
+    'admin.pageEditor.form.ctaUrl': 'Target URL',
+    'admin.pageEditor.form.safeUrlHint':
+        'Use a /... path, #anchor, https://, http://, mailto:, or tel: URL.',
+    'admin.pageEditor.form.richTextBlockHint':
+        'Allowed tags: <p>, <br>, <strong>, <em>, <ul>, <ol>, <li>, <a href="...">. Unsafe markup is stripped automatically.',
+    'admin.pageEditor.form.richTextInlineHint':
+        'Only inline <strong> and <em> formatting is permitted.',
+    'admin.pageEditor.form.richTextClean': 'Sanitize Markup',
+    'admin.pageEditor.form.richTextSource': 'Restricted HTML',
+    'admin.pageEditor.form.richTextRendered': 'Safe Preview',
+    'admin.pageEditor.form.heroExtrasTitle': 'Optional Hero Rail & Coordinates',
+    'admin.pageEditor.form.aboutHeroTitleHint':
+        'Use a line break (Enter) to split the hero title across lines.',
+    'admin.pageEditor.form.contactGlobalNote':
+        'Studio email, address, map coordinates, and map marker are managed centrally in Global Settings (site_settings).',
+    'admin.pageEditor.form.textOnlyMediaNote':
+        '"Text Only" layout hides the image on the public page.',
+    'admin.pageEditor.form.clientsEmptyVisibleHint':
+        'Clients section is visible but has no client logo items. Add at least 1 client item or hide this section.',
+    'admin.pageEditor.form.itemActive': 'Active on Public',
+    'admin.pageEditor.form.itemIndex': 'Item #:index',
+    'admin.pageEditor.form.slideIndex': 'Slide #:index',
+    'admin.pageEditor.form.photoIndex': 'Photo #:index',
+    'admin.pageEditor.form.missionIndex': 'Mission #:index',
+    'admin.pageEditor.form.limitLabel': 'Max :max items',
+    'admin.pageEditor.form.validationSummary':
+        ':count validation issue(s) to review',
+    'admin.pageEditor.form.validationClean': 'Matches schema rules',
+    'admin.pageEditor.validation.required': 'This field is required.',
+    'admin.pageEditor.validation.maxLength':
+        'Exceeds maximum length of :max characters.',
+    'admin.pageEditor.validation.range': 'Value must be between :min and :max.',
+    'admin.pageEditor.validation.invalidUrl':
+        'URL must use a /, #anchor, https://, http://, mailto:, or tel: target.',
+    'admin.pageEditor.validation.mediaRequired':
+        'Select a media asset from the Media Library.',
+    'admin.pageEditor.validation.minItems': 'At least :min item is required.',
+    'admin.pageEditor.validation.activeSlideRequired':
+        'At least 1 hero slide must remain active.',
+    'admin.pageEditor.validation.clientsVisibleEmpty':
+        'Add at least 1 client item while Clients section is visible.',
+    'admin.pageEditor.prop.label': 'Label',
+    'admin.pageEditor.prop.name': 'Name',
+    'admin.pageEditor.prop.bodyHtml': 'Formatted Body (body_html)',
+    'admin.pageEditor.prop.textHtml': 'Mission Statement (text_html)',
+    'admin.pageEditor.prop.buttonLabel': 'Button Label',
+    'admin.pageEditor.prop.buttonUrl': 'Button URL',
+    'admin.pageEditor.prop.locationBadgeLabel': 'Location Badge Label',
+    'admin.pageEditor.prop.locationBadgeUrl': 'Location Badge URL',
+    'admin.pageEditor.prop.coordinateLat': 'Latitude Coordinate',
+    'admin.pageEditor.prop.coordinateLng': 'Longitude Coordinate',
+    'admin.pageEditor.prop.exploreLabel': 'Explore Link Label',
+    'admin.pageEditor.prop.exploreUrl': 'Explore Link URL',
 
     // Admin Pages: Media
     'admin.media.title': 'Media Library',

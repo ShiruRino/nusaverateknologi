@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export type AdminBadgeTone =
@@ -21,19 +21,20 @@ const toneClasses: Record<AdminBadgeTone, string> = {
     inverted: 'bg-white/18 text-white border-white/25 backdrop-blur-xs',
 };
 
-interface AdminStatusBadgeProps {
+interface AdminStatusBadgeProps extends ComponentProps<'span'> {
     tone?: AdminBadgeTone;
     children: ReactNode;
-    className?: string;
 }
 
 export function AdminStatusBadge({
     tone = 'neutral',
     children,
     className,
+    ...props
 }: AdminStatusBadgeProps) {
     return (
         <span
+            {...props}
             className={cn(
                 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
                 toneClasses[tone],
