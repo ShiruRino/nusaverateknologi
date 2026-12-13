@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
             except: ['appearance', 'sidebar_state', 'admin_locale'],
         );
 
+        $middleware->trimStrings(except: ['content.*.url', 'content.*_url']);
+
         $middleware->web(
             append: [
                 HandleAppearance::class,

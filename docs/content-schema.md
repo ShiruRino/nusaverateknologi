@@ -70,7 +70,11 @@ Essential sections (`hero_carousel`, `about_hero`, `contact`) may occur **once**
     - `autoplay_ms`: integer `0..15000` (default `4500`; `0` disables autoplay).
     - `show_code_panel`: boolean (default `true`; decorative `.gd-hero-panel` toggle).
     - `location_badge_label`: nullable string, max `60` (legacy: `"Based In Indonesia"`).
-    - `location_badge_url`: nullable `safe_url` (legacy: Google Maps link).
+    - `location_badge_url`: nullable `safe_url`, max `255` (legacy: Google Maps link).
+    - `coordinate_lat`: optional nullable string, max `30` (renders primary latitude label inside `.hero-decor-numb` when the location badge is shown; public renderer defaults to `"-6.200000"` when omitted or `null`).
+    - `coordinate_lng`: optional nullable string, max `30` (renders secondary longitude label inside `.hero-decor-numb` alongside `coordinate_lat`; public renderer defaults to `"106.816666"` when omitted or `null`).
+    - `explore_label`: optional nullable string, max `60` (overrides the bottom hero `.start-btn` scroll/action label; public renderer defaults to `"Explore services"` when omitted or `null`).
+    - `explore_url`: optional nullable `safe_url`, max `255` (overrides the bottom hero `.start-btn` target link/anchor; public renderer defaults to `"#services"` when omitted or `null`).
 
 ### 3.2 `services` (General)
 
@@ -290,7 +294,7 @@ Stored in `content_snapshots.content` for `key = 'site_settings'` (`type = 'glob
 
 ## 5. Validation, Media & Rich Text Security
 
-- **Safe URL validation (`safe_url`):** Only allow relative paths starting with `/` (not `//`), `#section` anchors, `https://`, `http://`, or `mailto:`/`tel:` where contextually allowed. Reject `javascript:`, `data:`, `vbscript:`, and protocol-relative URLs.
+- **Safe URL validation (`safe_url`):** Only allow relative paths starting with `/` (not `//`), `#section` anchors, `https://`, `http://`, or `mailto:`/`tel:` where contextually allowed. Reject ASCII control characters (`\x00-\x1F`, `\x7F`), `javascript:`, `data:`, `vbscript:`, and protocol-relative URLs.
 - **UUID validation:** All section and repeatable item `id` values must pass `uuid` v4 validation and uniqueness checks per array.
 - **Restricted rich text sanitization:**
     - Block fields (`body_html`): allow only `<p>`, `<br>`, `<strong>`, `<b>`, `<em>`, `<i>`, `<ul>`, `<ol>`, `<li>`, `<a href="...">` (sanitized `safe_url`, `rel="noopener noreferrer"` added on external links). Strip all `style`, `class`, `on*` event attributes, scripts, iframes, and raw HTML.
@@ -302,7 +306,7 @@ Stored in `content_snapshots.content` for `key = 'site_settings'` (`type = 'glob
         - Publicly accessible **only** if `media.id` exists in `content_snapshot_media` joined to a `published` snapshot.
         - Admin-authenticated requests may access any `media.id` (including draft-only and library uploads).
     - **Immutable files:** Uploads never overwrite existing files; updates select/upload a new `media_id`.
-    - **Reference sync:** Every save/publish extracts all `*_media_id` keys recursively from the validated payload, verifies every ID exists in `media` (`lockForUpdate`), and syncs `content_snapshot_media` inside the same DB transaction.
+    - **Reference sync:** Every save/publish extracts all `*_media_id` keys recursively from the validated payload, verifies every ID exists in `media` (`lockForUpdate`) with an allowed disk/MIME/safe path and existing physical file, and syncs `content_snapshot_media` inside the same DB transaction.
 - **Unverified legacy placeholders:** Initial development seeders import legacy copy/images (`info@nusaverateknologi.com`, Bambu Apus address, coordinates, `legalitas-nusavera.png`, `team/1..3.png`) marked in seed documentation as unverified placeholders to be replaced via Admin CMS before production launch.
 
 ## 6. Inertia Props & Admin Form Contracts

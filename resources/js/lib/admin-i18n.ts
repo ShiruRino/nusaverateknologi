@@ -268,10 +268,10 @@ const id = {
         'Record content_documents untuk kunci ":key" belum tersedia di database. Jalankan seeder CMS atau periksa integritas data sebelum membuka editor.',
     'admin.pageEditor.emptyDraftTitle': 'Snapshot Draf Belum Tersedia',
     'admin.pageEditor.emptyDraftDesc':
-        'Dokumen ":key" ditemukan, tetapi belum memiliki snapshot dengan status draft. Sesuai aturan NSV-04C1, editor tidak membuat atau mengubah snapshot secara otomatis saat dibuka.',
+        'Dokumen ":key" ditemukan, tetapi belum memiliki snapshot dengan status draft. Editor tidak membuat snapshot baru secara otomatis saat dibuka.',
     'admin.pageEditor.emptySectionsTitle': 'Belum Ada Section pada Draf',
     'admin.pageEditor.emptySectionsDesc':
-        'Array sections pada snapshot draf masih kosong. Pilih atau tambahkan section saat builder interaktif diaktifkan pada NSV-04C2.',
+        'Array sections pada snapshot draf masih kosong. Tambahkan section baru dari panel kiri untuk mulai menyusun konten halaman.',
     'admin.pageEditor.noSelectionTitle': 'Pilih Section di Panel Kiri',
     'admin.pageEditor.noSelectionDesc':
         'Klik salah satu section dari daftar susunan untuk melihat rincian struktur dan kontennya.',
@@ -316,13 +316,22 @@ const id = {
     'admin.pageEditor.layout.image_left': 'Gambar Kiri',
     'admin.pageEditor.layout.image_right': 'Gambar Kanan',
     'admin.pageEditor.layout.text_only': 'Hanya Teks',
-    'admin.pageEditor.builderTitle':
-        'Structured Section Builder (Sesi Lokal · NSV-04C2)',
-    'admin.pageEditor.builderDesc':
-        'Edit metadata SEO, susunan section, layout, visibilitas, item berulang, dan referensi media secara interaktif. Perubahan disimpan di state lokal editor dan belum ditulis ke database hingga endpoint PUT /admin/pages/{key}/draft diaktifkan pada NSV-04C3.',
     'admin.pageEditor.localStatus.dirty': 'Perubahan Lokal Belum Disimpan',
-    'admin.pageEditor.localStatus.clean': 'Belum Ada Perubahan Lokal',
-    'admin.pageEditor.saveDraftPending': 'Simpan Draf (NSV-04C3)',
+    'admin.pageEditor.localStatus.clean': 'Tersinkron dengan Draf',
+    'admin.pageEditor.saveDraft': 'Simpan Draf',
+    'admin.pageEditor.savingDraft': 'Menyimpan...',
+    'admin.pageEditor.serverErrorTitle': 'Validasi Server Memerlukan Perhatian',
+    'admin.pageEditor.serverErrorDesc':
+        'Periksa kolom yang ditandai sebelum menyimpan ulang draf halaman.',
+    'admin.pageEditor.conflict.title': 'Draf Diperbarui di Sesi Lain',
+    'admin.pageEditor.conflict.desc':
+        'Snapshot draf di server lebih baru daripada versi yang sedang Anda buka. Muat ulang draf terbaru agar perubahan sesi lain tidak tertimpa.',
+    'admin.pageEditor.conflict.reloadButton': 'Muat Ulang Draf Terbaru',
+    'admin.pageEditor.conflict.dismiss': 'Tutup Peringatan',
+    'admin.pageEditor.reloadDialog.title': 'Muat Ulang Draf Terbaru?',
+    'admin.pageEditor.reloadDialog.desc':
+        'Anda masih memiliki perubahan lokal yang belum disimpan pada halaman :page. Memuat ulang draf terbaru dari database akan menggantikan perubahan lokal tersebut.',
+    'admin.pageEditor.reloadDialog.confirm': 'Ya, Muat Ulang Draf Terbaru',
     'admin.pageEditor.resetLocal': 'Reset Perubahan Lokal',
     'admin.pageEditor.resetDialog.title': 'Reset Perubahan Lokal?',
     'admin.pageEditor.resetDialog.desc':
@@ -354,7 +363,7 @@ const id = {
     'admin.pageEditor.action.chooseMedia': 'Pilih Media',
     'admin.pageEditor.action.replaceMedia': 'Ganti Media',
     'admin.pageEditor.action.clearMedia': 'Kosongkan Media',
-    'admin.pageEditor.form.modeBadge': 'Edit Lokal',
+    'admin.pageEditor.form.modeBadge': 'Edit Draf',
     'admin.pageEditor.form.optionalBadge': 'Opsional',
     'admin.pageEditor.form.noMediaSelected': 'Belum ada media dipilih',
     'admin.pageEditor.form.mediaPickerHint':
@@ -1124,10 +1133,10 @@ const en: Record<AdminTranslationKey, string> = {
         'No content_documents row exists for ":key" yet. Seed the CMS content or verify database integrity before opening the editor.',
     'admin.pageEditor.emptyDraftTitle': 'Draft Snapshot Unavailable',
     'admin.pageEditor.emptyDraftDesc':
-        'The ":key" document exists, but no draft snapshot is currently stored. Per NSV-04C1 rules, opening the editor performs no automatic writes.',
+        'The ":key" document exists, but no draft snapshot is currently stored. Opening the editor performs no automatic writes.',
     'admin.pageEditor.emptySectionsTitle': 'No Sections in Draft',
     'admin.pageEditor.emptySectionsDesc':
-        'The draft sections array is currently empty. Interactive section creation arrives in NSV-04C2.',
+        'The draft sections array is currently empty. Add a new section from the left panel to begin structuring page content.',
     'admin.pageEditor.noSelectionTitle': 'Select a Section on the Left',
     'admin.pageEditor.noSelectionDesc':
         'Choose any section from the ordered list to inspect its structure and draft content.',
@@ -1172,13 +1181,22 @@ const en: Record<AdminTranslationKey, string> = {
     'admin.pageEditor.layout.image_left': 'Image Left',
     'admin.pageEditor.layout.image_right': 'Image Right',
     'admin.pageEditor.layout.text_only': 'Text Only',
-    'admin.pageEditor.builderTitle':
-        'Structured Section Builder (Local Session · NSV-04C2)',
-    'admin.pageEditor.builderDesc':
-        'Edit SEO metadata, section structure, layout variants, visibility, repeatable items, and media references interactively. Edits stay in local editor state and are not saved to the database until PUT /admin/pages/{key}/draft is activated in NSV-04C3.',
     'admin.pageEditor.localStatus.dirty': 'Unsaved Local Changes',
-    'admin.pageEditor.localStatus.clean': 'No Local Changes',
-    'admin.pageEditor.saveDraftPending': 'Save Draft (NSV-04C3)',
+    'admin.pageEditor.localStatus.clean': 'Synced with Draft',
+    'admin.pageEditor.saveDraft': 'Save Draft',
+    'admin.pageEditor.savingDraft': 'Saving...',
+    'admin.pageEditor.serverErrorTitle': 'Server Validation Requires Attention',
+    'admin.pageEditor.serverErrorDesc':
+        'Review the highlighted fields before saving the page draft again.',
+    'admin.pageEditor.conflict.title': 'Draft Updated in Another Session',
+    'admin.pageEditor.conflict.desc':
+        'The server draft snapshot is newer than the version loaded in this editor. Reload the latest draft to avoid overwriting changes from another session.',
+    'admin.pageEditor.conflict.reloadButton': 'Reload Latest Draft',
+    'admin.pageEditor.conflict.dismiss': 'Dismiss',
+    'admin.pageEditor.reloadDialog.title': 'Reload Latest Draft?',
+    'admin.pageEditor.reloadDialog.desc':
+        'You still have unsaved local edits on :page. Reloading the latest draft from the database will discard those local edits.',
+    'admin.pageEditor.reloadDialog.confirm': 'Yes, Reload Latest Draft',
     'admin.pageEditor.resetLocal': 'Reset Local Changes',
     'admin.pageEditor.resetDialog.title': 'Reset Local Changes?',
     'admin.pageEditor.resetDialog.desc':
@@ -1211,7 +1229,7 @@ const en: Record<AdminTranslationKey, string> = {
     'admin.pageEditor.action.chooseMedia': 'Choose Media',
     'admin.pageEditor.action.replaceMedia': 'Replace Media',
     'admin.pageEditor.action.clearMedia': 'Clear Media',
-    'admin.pageEditor.form.modeBadge': 'Local Edit',
+    'admin.pageEditor.form.modeBadge': 'Draft Edit',
     'admin.pageEditor.form.optionalBadge': 'Optional',
     'admin.pageEditor.form.noMediaSelected': 'No media selected',
     'admin.pageEditor.form.mediaPickerHint':
@@ -1802,6 +1820,7 @@ export function useAdminI18n() {
                 updateLocale.url(),
                 { locale: nextLocale },
                 {
+                    only: ['locale'],
                     preserveScroll: true,
                     preserveState: true,
                     onFinish: () => {

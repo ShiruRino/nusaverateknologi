@@ -41,6 +41,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ])
                 ->whereIn('key', ContentDocument::PAGE_KEYS)
                 ->name('pages.edit');
+            Route::put('pages/{key}/draft', [
+                PageManagementController::class,
+                'updateDraft',
+            ])
+                ->whereIn('key', ContentDocument::PAGE_KEYS)
+                ->name('pages.draft.update');
             Route::get('media', [MediaLibraryController::class, 'index'])->name(
                 'media.index',
             );

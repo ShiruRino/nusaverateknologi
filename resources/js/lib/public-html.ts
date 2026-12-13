@@ -1,11 +1,27 @@
+export function hasControlCharacter(stringValue: string): boolean {
+    for (let index = 0; index < stringValue.length; index++) {
+        const code = stringValue.charCodeAt(index);
+        if (code <= 0x1f || code === 0x7f) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 export function isSafeUrl(url: string | null | undefined): boolean {
-    if (!url) {
+    if (!url || hasControlCharacter(url)) {
         return false;
     }
 
     const trimmed = url.trim();
 
-    if (trimmed === '' || trimmed.startsWith('//')) {
+    if (
+        trimmed === '' ||
+        trimmed.startsWith('//') ||
+        trimmed.startsWith('/\\') ||
+        trimmed.startsWith('\\\\')
+    ) {
         return false;
     }
 
@@ -16,28 +32,41 @@ export function isSafeUrl(url: string | null | undefined): boolean {
     try {
         const parsed = new URL(trimmed);
 
-        return (
-            parsed.protocol === 'https:' ||
-            parsed.protocol === 'http:' ||
-            parsed.protocol === 'mailto:' ||
-            parsed.protocol === 'tel:'
-        );
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.hostname !== '';
+        }
+
+        if (parsed.protocol === 'mailto:' || parsed.protocol === 'tel:') {
+            return trimmed.slice(parsed.protocol.length).trim() !== '';
+        }
+
+        return false;
     } catch {
         return false;
     }
 }
 
 export function isExternalUrl(url: string): boolean {
-    return url.startsWith('https://') || url.startsWith('http://');
+    if (hasControlCharacter(url)) {
+        return false;
+    }
+
+    const lower = url.trim().toLowerCase();
+
+    return lower.startsWith('https://') || lower.startsWith('http://');
 }
 
 export function isAnchorUrl(url: string): boolean {
-    return url.startsWith('#');
+    if (hasControlCharacter(url)) {
+        return false;
+    }
+
+    return url.trim().startsWith('#');
 }
 
 /**
  * Defense-in-depth client-side HTML sanitizer for restricted rich text fields.
- * Server-side sanitization will also enforce the same allowlist in NSV-04.
+ * Mirrors App\Services\RestrictedHtmlSanitizer on the server.
  */
 export function sanitizeRestrictedHtml(
     html: string,
@@ -69,28 +98,43 @@ export function sanitizeRestrictedHtml(
                   'A',
               ]);
 
+    const dropSubtreeTags = new Set([
+        'SCRIPT',
+        'STYLE',
+        'IFRAME',
+        'OBJECT',
+        'EMBED',
+        'SVG',
+        'MATH',
+        'TEMPLATE',
+        'NOSCRIPT',
+        'TEXTAREA',
+        'TITLE',
+    ]);
+
     const doc = new DOMParser().parseFromString(html, 'text/html');
 
     const sanitizeNode = (node: Node): void => {
         const children = Array.from(node.childNodes);
 
         for (const child of children) {
+            if (child.nodeType === Node.COMMENT_NODE) {
+                child.parentNode?.removeChild(child);
+                continue;
+            }
+
             if (child.nodeType !== Node.ELEMENT_NODE) {
                 continue;
             }
 
             const element = child as HTMLElement;
 
-            if (!allowedTags.has(element.tagName)) {
-                if (
-                    element.tagName === 'SCRIPT' ||
-                    element.tagName === 'STYLE' ||
-                    element.tagName === 'IFRAME'
-                ) {
-                    element.remove();
-                    continue;
-                }
+            if (dropSubtreeTags.has(element.tagName)) {
+                element.remove();
+                continue;
+            }
 
+            if (!allowedTags.has(element.tagName)) {
                 sanitizeNode(element);
                 const fragment = doc.createDocumentFragment();
                 while (element.firstChild) {
@@ -100,28 +144,39 @@ export function sanitizeRestrictedHtml(
                 continue;
             }
 
-            const attrs = Array.from(element.attributes);
-            for (const attr of attrs) {
-                if (
-                    element.tagName === 'A' &&
-                    attr.name.toLowerCase() === 'href'
-                ) {
-                    if (!isSafeUrl(attr.value)) {
-                        element.removeAttribute('href');
-                    }
-                    continue;
-                }
+            const rawHref =
+                element.tagName === 'A' && mode === 'block'
+                    ? element.getAttribute('href')
+                    : null;
+            const rawTarget =
+                element.tagName === 'A' && mode === 'block'
+                    ? element.getAttribute('target')
+                    : null;
 
-                if (
-                    element.tagName === 'A' &&
-                    attr.name.toLowerCase() === 'target' &&
-                    attr.value === '_blank'
-                ) {
-                    element.setAttribute('rel', 'noopener noreferrer');
-                    continue;
-                }
-
+            for (const attr of Array.from(element.attributes)) {
                 element.removeAttribute(attr.name);
+            }
+
+            if (
+                element.tagName === 'A' &&
+                mode === 'block' &&
+                rawHref !== null &&
+                isSafeUrl(rawHref)
+            ) {
+                const safeHref = rawHref.trim();
+                element.setAttribute('href', safeHref);
+
+                const isBlankTarget =
+                    rawTarget !== null &&
+                    rawTarget.trim().toLowerCase() === '_blank';
+
+                if (isBlankTarget) {
+                    element.setAttribute('target', '_blank');
+                }
+
+                if (isBlankTarget || isExternalUrl(safeHref)) {
+                    element.setAttribute('rel', 'noopener noreferrer');
+                }
             }
 
             sanitizeNode(element);

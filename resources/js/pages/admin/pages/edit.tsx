@@ -13,9 +13,10 @@ import {
     EyeOff,
     FileWarning,
     Globe,
-    Layers,
+    Loader2,
     Lock,
     Plus,
+    RefreshCw,
     RotateCcw,
     Save,
     ShieldAlert,
@@ -56,11 +57,14 @@ import {
     PAGE_METADATA_LIMITS,
     type PageEditorDraftContent,
     type SectionTypeKey,
+    type ValidationIssue,
     validatePageContent,
 } from '@/lib/page-section-registry';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { edit as pageEdit, index as pagesIndex } from '@/routes/admin/pages';
+import { update as updateDraft } from '@/routes/admin/pages/draft';
+import { update as updateLocale } from '@/routes/locale';
 import type {
     BreadcrumbItem,
     EditorMediaReference,
@@ -110,6 +114,13 @@ export default function AdminPageEdit({
         ],
     });
 
+    const [baselineContent, setBaselineContent] =
+        useState<PageEditorDraftContent | null>(() =>
+            draft ? deepClone(draft.content) : null,
+        );
+    const [concurrencyToken, setConcurrencyToken] = useState<string | null>(
+        () => draft?.concurrency_token ?? null,
+    );
     const [draftContent, setDraftContent] =
         useState<PageEditorDraftContent | null>(() =>
             draft ? deepClone(draft.content) : null,
@@ -121,12 +132,22 @@ export default function AdminPageEdit({
         () => draft?.content.sections[0]?.id ?? null,
     );
 
+    const [isSaving, setIsSaving] = useState(false);
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>(
+        {},
+    );
+    const [conflictError, setConflictError] = useState<string | null>(null);
     const [addSectionOpen, setAddSectionOpen] = useState(false);
     const [sectionPendingDelete, setSectionPendingDelete] =
         useState<EditorSectionEnvelope | null>(null);
     const [resetDialogOpen, setResetDialogOpen] = useState(false);
+    const [reloadDialogOpen, setReloadDialogOpen] = useState(false);
     const [pendingLeaveVisit, setPendingLeaveVisit] =
         useState<PendingVisit | null>(null);
+
+    const isSavingRef = useRef(false);
+    const draftContentRef = useRef<PageEditorDraftContent | null>(draftContent);
+    draftContentRef.current = draftContent;
 
     const loadedContextRef = useRef<string>(
         `${page.key}:${draft?.id ?? 'none'}`,
@@ -136,12 +157,17 @@ export default function AdminPageEdit({
         if (loadedContextRef.current !== nextContext) {
             loadedContextRef.current = nextContext;
             const nextContent = draft ? deepClone(draft.content) : null;
+            setBaselineContent(nextContent ? deepClone(nextContent) : null);
+            setConcurrencyToken(draft?.concurrency_token ?? null);
             setDraftContent(nextContent);
             setLocalMediaReferences({ ...mediaReferences });
             setSelectedSectionId(nextContent?.sections[0]?.id ?? null);
+            setServerErrors({});
+            setConflictError(null);
             setAddSectionOpen(false);
             setSectionPendingDelete(null);
             setResetDialogOpen(false);
+            setReloadDialogOpen(false);
             setPendingLeaveVisit(null);
         }
     }, [page.key, draft, mediaReferences]);
@@ -168,20 +194,149 @@ export default function AdminPageEdit({
     }, [sections, selectedSectionId]);
 
     const hasLocalUnsavedChanges = useMemo(() => {
-        if (!draft || !draftContent) {
+        if (!baselineContent || !draftContent) {
             return false;
         }
 
-        return !arePageContentsEqual(draftContent, draft.content);
-    }, [draft, draftContent]);
+        return !arePageContentsEqual(draftContent, baselineContent);
+    }, [baselineContent, draftContent]);
 
-    const validationResult = useMemo(() => {
+    const { validationResult, serverSummaryEntries } = useMemo(() => {
         if (!draftContent) {
-            return null;
+            return {
+                validationResult: null,
+                serverSummaryEntries: [] as Array<{
+                    key: string;
+                    message: string;
+                    sectionId: string | null;
+                }>,
+            };
         }
 
-        return validatePageContent(page.key, draftContent);
-    }, [page.key, draftContent]);
+        const base = validatePageContent(page.key, draftContent);
+        const metadataIssues = { ...base.metadataIssues };
+        const sectionIssuesById: Record<string, ValidationIssue[]> = {};
+
+        for (const [id, list] of Object.entries(base.sectionIssuesById)) {
+            sectionIssuesById[id] = [...list];
+        }
+
+        const summaryEntries: Array<{
+            key: string;
+            message: string;
+            sectionId: string | null;
+        }> = [];
+
+        const upsertSectionIssue = (
+            sectionId: string,
+            field: string,
+            message: string,
+        ) => {
+            const list = sectionIssuesById[sectionId] ?? [];
+            const filtered = list.filter((item) => item.field !== field);
+            filtered.push({
+                field,
+                messageKey: 'server',
+                serverMessage: message,
+            });
+            sectionIssuesById[sectionId] = filtered;
+        };
+
+        for (const [rawKey, message] of Object.entries(serverErrors)) {
+            if (!message || rawKey === 'concurrency_token') {
+                continue;
+            }
+
+            if (rawKey === 'content.seo.title') {
+                metadataIssues['seo.title'] = {
+                    field: 'seo.title',
+                    messageKey: 'server',
+                    serverMessage: message,
+                };
+                continue;
+            }
+
+            if (rawKey === 'content.seo.description') {
+                metadataIssues['seo.description'] = {
+                    field: 'seo.description',
+                    messageKey: 'server',
+                    serverMessage: message,
+                };
+                continue;
+            }
+
+            if (rawKey === 'content.page_subtitle') {
+                metadataIssues.page_subtitle = {
+                    field: 'page_subtitle',
+                    messageKey: 'server',
+                    serverMessage: message,
+                };
+                continue;
+            }
+
+            const dataMatch = /^content\.sections\.(\d+)\.data\.(.+)$/.exec(
+                rawKey,
+            );
+            if (dataMatch) {
+                const idx = Number.parseInt(dataMatch[1], 10);
+                const targetSection = draftContent.sections[idx];
+                if (targetSection) {
+                    upsertSectionIssue(targetSection.id, dataMatch[2], message);
+                    summaryEntries.push({
+                        key: rawKey,
+                        message,
+                        sectionId: targetSection.id,
+                    });
+                    continue;
+                }
+            }
+
+            const sectionMatch = /^content\.sections\.(\d+)(?:\.(.+))?$/.exec(
+                rawKey,
+            );
+            if (sectionMatch) {
+                const idx = Number.parseInt(sectionMatch[1], 10);
+                const targetSection = draftContent.sections[idx];
+                if (targetSection) {
+                    upsertSectionIssue(
+                        targetSection.id,
+                        sectionMatch[2] ?? 'section',
+                        message,
+                    );
+                    summaryEntries.push({
+                        key: rawKey,
+                        message,
+                        sectionId: targetSection.id,
+                    });
+                    continue;
+                }
+            }
+
+            summaryEntries.push({
+                key: rawKey,
+                message,
+                sectionId: null,
+            });
+        }
+
+        const totalIssues =
+            (metadataIssues['seo.title'] ? 1 : 0) +
+            (metadataIssues['seo.description'] ? 1 : 0) +
+            (metadataIssues.page_subtitle ? 1 : 0) +
+            Object.values(sectionIssuesById).reduce(
+                (sum, items) => sum + items.length,
+                0,
+            );
+
+        return {
+            validationResult: {
+                metadataIssues,
+                sectionIssuesById,
+                totalIssues,
+            },
+            serverSummaryEntries: summaryEntries,
+        };
+    }, [page.key, draftContent, serverErrors]);
 
     const allowNavigationRef = useRef(false);
     const hasDirtyRef = useRef(false);
@@ -205,6 +360,9 @@ export default function AdminPageEdit({
     }, []);
 
     useEffect(() => {
+        const localePath = updateLocale.url().replace(/\/+$/, '');
+        const saveDraftPath = updateDraft.url(page.key).replace(/\/+$/, '');
+
         const unsubscribe = router.on('before', (event) => {
             if (allowNavigationRef.current || !hasDirtyRef.current) {
                 return;
@@ -212,6 +370,17 @@ export default function AdminPageEdit({
 
             const visit = event.detail.visit;
             if (visit.prefetch) {
+                return;
+            }
+
+            const targetPath = visit.url.pathname.replace(/\/+$/, '') || '/';
+            const method = visit.method.toLowerCase();
+
+            if (method === 'post' && targetPath === localePath) {
+                return;
+            }
+
+            if (method === 'put' && targetPath === saveDraftPath) {
                 return;
             }
 
@@ -223,7 +392,7 @@ export default function AdminPageEdit({
         return () => {
             unsubscribe();
         };
-    }, []);
+    }, [page.key]);
 
     const selectedIndex = sections.findIndex(
         (section) => section.id === selectedSectionId,
@@ -261,10 +430,52 @@ export default function AdminPageEdit({
         }));
     };
 
+    const clearMetadataServerError = (
+        field: 'seo.title' | 'seo.description' | 'page_subtitle',
+    ) => {
+        const key = `content.${field}`;
+        setServerErrors((prev) => {
+            if (!Object.hasOwn(prev, key)) {
+                return prev;
+            }
+
+            const next = { ...prev };
+            delete next[key];
+            return next;
+        });
+    };
+
+    const clearSectionServerErrorsById = (sectionId: string) => {
+        const idx = sections.findIndex((item) => item.id === sectionId);
+        if (idx < 0) {
+            return;
+        }
+
+        const sectionPrefix = `content.sections.${idx}`;
+        setServerErrors((prev) => {
+            const keysToDrop = Object.keys(prev).filter(
+                (key) =>
+                    key === sectionPrefix ||
+                    key.startsWith(`${sectionPrefix}.`),
+            );
+            if (keysToDrop.length === 0) {
+                return prev;
+            }
+
+            const next = { ...prev };
+            for (const key of keysToDrop) {
+                delete next[key];
+            }
+            return next;
+        });
+    };
+
     const handleUpdateMetadata = (
         field: 'seo.title' | 'seo.description' | 'page_subtitle',
         value: string,
     ) => {
+        clearMetadataServerError(field);
+
         setDraftContent((prev) => {
             if (!prev) {
                 return prev;
@@ -298,6 +509,8 @@ export default function AdminPageEdit({
     };
 
     const handleChangeSection = (nextSection: EditorSectionEnvelope) => {
+        clearSectionServerErrorsById(nextSection.id);
+
         setDraftContent((prev) => {
             if (!prev) {
                 return prev;
@@ -314,6 +527,7 @@ export default function AdminPageEdit({
 
     const handleAddSection = (type: SectionTypeKey) => {
         const created = createDefaultSection(type);
+        setServerErrors({});
 
         setDraftContent((prev) => {
             if (!prev) {
@@ -330,6 +544,8 @@ export default function AdminPageEdit({
     };
 
     const handleMoveSection = (index: number, direction: 'up' | 'down') => {
+        setServerErrors({});
+
         setDraftContent((prev) => {
             if (
                 !prev ||
@@ -367,6 +583,7 @@ export default function AdminPageEdit({
         }
 
         const duplicated = duplicateSectionEnvelope(section);
+        setServerErrors({});
 
         setDraftContent((prev) => {
             if (!prev) {
@@ -395,6 +612,8 @@ export default function AdminPageEdit({
 
             return;
         }
+
+        setServerErrors({});
 
         setDraftContent((prev) => {
             if (!prev) {
@@ -425,16 +644,154 @@ export default function AdminPageEdit({
         setSectionPendingDelete(null);
     };
 
+    const handleSaveDraft = () => {
+        if (
+            isSavingRef.current ||
+            !draft ||
+            !draftContent ||
+            !concurrencyToken
+        ) {
+            return;
+        }
+
+        isSavingRef.current = true;
+        setIsSaving(true);
+        setServerErrors({});
+        setConflictError(null);
+
+        const submittedContent = deepClone(draftContent);
+
+        router.put(
+            updateDraft.url(page.key),
+            {
+                concurrency_token: concurrencyToken,
+                content: submittedContent as unknown as Record<string, never>,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: (nextPage) => {
+                    const nextProps =
+                        nextPage.props as unknown as AdminPageEditProps;
+                    if (!nextProps.draft) {
+                        return;
+                    }
+
+                    const savedClone = deepClone(nextProps.draft.content);
+                    setBaselineContent(savedClone);
+                    setConcurrencyToken(nextProps.draft.concurrency_token);
+                    setLocalMediaReferences((prev) => ({
+                        ...prev,
+                        ...nextProps.mediaReferences,
+                    }));
+
+                    if (
+                        arePageContentsEqual(
+                            draftContentRef.current,
+                            submittedContent,
+                        )
+                    ) {
+                        setDraftContent(deepClone(nextProps.draft.content));
+                    }
+                },
+                onError: (errors) => {
+                    const normalizedErrors: Record<string, string> = {};
+                    for (const [key, value] of Object.entries(errors)) {
+                        if (typeof value === 'string' && value.trim() !== '') {
+                            normalizedErrors[key] = value;
+                        }
+                    }
+
+                    if (Object.hasOwn(normalizedErrors, 'concurrency_token')) {
+                        setConflictError(normalizedErrors.concurrency_token);
+                        delete normalizedErrors.concurrency_token;
+                    }
+
+                    setServerErrors(normalizedErrors);
+                },
+                onFinish: () => {
+                    isSavingRef.current = false;
+                    setIsSaving(false);
+                },
+            },
+        );
+    };
+
+    const executeReloadLatestDraft = () => {
+        if (isSavingRef.current) {
+            return;
+        }
+
+        setReloadDialogOpen(false);
+        allowNavigationRef.current = true;
+
+        router.reload({
+            only: ['page', 'draft', 'published', 'mediaReferences'],
+            onSuccess: (nextPage) => {
+                const nextProps =
+                    nextPage.props as unknown as AdminPageEditProps;
+                const nextContent = nextProps.draft
+                    ? deepClone(nextProps.draft.content)
+                    : null;
+
+                setBaselineContent(nextContent ? deepClone(nextContent) : null);
+                setConcurrencyToken(nextProps.draft?.concurrency_token ?? null);
+                setDraftContent(nextContent);
+                setLocalMediaReferences({ ...nextProps.mediaReferences });
+                setServerErrors({});
+                setConflictError(null);
+                setResetDialogOpen(false);
+
+                if (nextContent) {
+                    setSelectedSectionId((currentId) => {
+                        if (
+                            currentId &&
+                            nextContent.sections.some(
+                                (section) => section.id === currentId,
+                            )
+                        ) {
+                            return currentId;
+                        }
+
+                        return nextContent.sections[0]?.id ?? null;
+                    });
+                } else {
+                    setSelectedSectionId(null);
+                }
+            },
+            onFinish: () => {
+                allowNavigationRef.current = false;
+            },
+            onCancel: () => {
+                allowNavigationRef.current = false;
+            },
+            onError: () => {
+                allowNavigationRef.current = false;
+            },
+        });
+    };
+
+    const handleRequestReloadLatest = () => {
+        if (hasLocalUnsavedChanges) {
+            setReloadDialogOpen(true);
+
+            return;
+        }
+
+        executeReloadLatestDraft();
+    };
+
     const handleConfirmResetLocal = () => {
-        if (!draft) {
+        if (!baselineContent) {
             setResetDialogOpen(false);
 
             return;
         }
 
-        const restored = deepClone(draft.content);
+        const restored = deepClone(baselineContent);
         setDraftContent(restored);
         setLocalMediaReferences({ ...mediaReferences });
+        setServerErrors({});
         setSelectedSectionId((currentId) => {
             if (
                 currentId &&
@@ -625,7 +982,9 @@ export default function AdminPageEdit({
                                     type="button"
                                     size="sm"
                                     variant="outline"
-                                    disabled={!hasLocalUnsavedChanges}
+                                    disabled={
+                                        !hasLocalUnsavedChanges || isSaving
+                                    }
                                     onClick={() => setResetDialogOpen(true)}
                                     data-test="editor-reset-local"
                                     className="h-9 rounded-full px-3.5 text-xs font-semibold"
@@ -637,13 +996,24 @@ export default function AdminPageEdit({
                                 <Button
                                     type="button"
                                     size="sm"
-                                    disabled
-                                    title={t('admin.pageEditor.builderDesc')}
-                                    data-test="editor-save-draft-pending"
-                                    className="h-9 rounded-full px-3.5 text-xs font-semibold"
+                                    disabled={
+                                        !draft ||
+                                        !draftContent ||
+                                        !concurrencyToken ||
+                                        isSaving
+                                    }
+                                    onClick={handleSaveDraft}
+                                    data-test="editor-save-draft"
+                                    className="h-9 rounded-full px-4 text-xs font-semibold"
                                 >
-                                    <Save className="size-3.5" />
-                                    {t('admin.pageEditor.saveDraftPending')}
+                                    {isSaving ? (
+                                        <Loader2 className="size-3.5 animate-spin" />
+                                    ) : (
+                                        <Save className="size-3.5" />
+                                    )}
+                                    {isSaving
+                                        ? t('admin.pageEditor.savingDraft')
+                                        : t('admin.pageEditor.saveDraft')}
                                 </Button>
                             </>
                         ) : null}
@@ -666,23 +1036,96 @@ export default function AdminPageEdit({
                     </div>
                 </div>
 
-                {/* Honest NSV-04C2 Local Builder Notice */}
-                <div
-                    className="flex items-start gap-3 rounded-[20px] border border-brand-primary/25 bg-accent/60 p-4 dark:bg-accent/40"
-                    data-test="editor-builder-notice"
-                >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-primary/15 text-brand-secondary dark:text-brand-primary">
-                        <Layers className="size-4" />
-                    </span>
-                    <div className="space-y-0.5">
-                        <p className="text-sm font-semibold text-foreground">
-                            {t('admin.pageEditor.builderTitle')}
-                        </p>
-                        <p className="text-xs leading-relaxed text-muted-foreground">
-                            {t('admin.pageEditor.builderDesc')}
-                        </p>
+                {/* Concurrency Conflict Banner */}
+                {conflictError ? (
+                    <div
+                        role="alert"
+                        className="flex flex-col gap-3 rounded-[20px] border border-amber-500/40 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+                        data-test="editor-conflict-banner"
+                    >
+                        <div className="flex items-start gap-3">
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                                <AlertCircle className="size-4" />
+                            </span>
+                            <div className="space-y-0.5">
+                                <p className="text-sm font-semibold text-foreground">
+                                    {t('admin.pageEditor.conflict.title')}
+                                </p>
+                                <p className="text-xs leading-relaxed text-muted-foreground">
+                                    {conflictError ||
+                                        t('admin.pageEditor.conflict.desc')}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setConflictError(null)}
+                                data-test="editor-conflict-dismiss"
+                                className="h-8 rounded-full px-3 text-xs"
+                            >
+                                {t('admin.pageEditor.conflict.dismiss')}
+                            </Button>
+                            <Button
+                                type="button"
+                                size="sm"
+                                onClick={handleRequestReloadLatest}
+                                data-test="editor-conflict-reload"
+                                className="h-8 rounded-full px-3.5 text-xs font-semibold"
+                            >
+                                <RefreshCw className="size-3.5" />
+                                {t('admin.pageEditor.conflict.reloadButton')}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                ) : null}
+
+                {/* Backend Validation Error Summary */}
+                {serverSummaryEntries.length > 0 ? (
+                    <div
+                        role="alert"
+                        className="flex items-start gap-3 rounded-[20px] border border-destructive/35 bg-destructive/8 p-4"
+                        data-test="editor-server-errors"
+                    >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/15 text-destructive">
+                            <ShieldAlert className="size-4" />
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                            <p className="text-sm font-semibold text-destructive">
+                                {t('admin.pageEditor.serverErrorTitle')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                {t('admin.pageEditor.serverErrorDesc')}
+                            </p>
+                            <ul className="space-y-1 text-xs text-foreground">
+                                {serverSummaryEntries.map((entry) => (
+                                    <li
+                                        key={entry.key}
+                                        className="flex flex-wrap items-center gap-2"
+                                    >
+                                        <span>• {entry.message}</span>
+                                        {entry.sectionId ? (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setSelectedSectionId(
+                                                        entry.sectionId,
+                                                    )
+                                                }
+                                                className="font-semibold text-brand-secondary underline-offset-2 hover:underline dark:text-brand-primary"
+                                            >
+                                                {t('common.open')}
+                                            </button>
+                                        ) : null}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                ) : null}
 
                 {/* Missing Document State */}
                 {!page.has_document ? (
@@ -1512,6 +1955,40 @@ export default function AdminPageEdit({
                             data-test="reset-changes-confirm"
                         >
                             {t('admin.pageEditor.resetDialog.confirm')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Reload Latest Draft Confirmation Dialog */}
+            <Dialog open={reloadDialogOpen} onOpenChange={setReloadDialogOpen}>
+                <DialogContent data-test="reload-latest-dialog">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('admin.pageEditor.reloadDialog.title')}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t('admin.pageEditor.reloadDialog.desc', {
+                                page: localizedTitle,
+                            })}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setReloadDialogOpen(false)}
+                            data-test="reload-latest-cancel"
+                        >
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={executeReloadLatestDraft}
+                            data-test="reload-latest-confirm"
+                        >
+                            {t('admin.pageEditor.reloadDialog.confirm')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

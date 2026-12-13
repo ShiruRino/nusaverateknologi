@@ -6,7 +6,7 @@ import {
     readNumberValue,
     readStringValue,
 } from '@/lib/page-editor-utils';
-import { isSafeUrl } from '@/lib/public-html';
+import { hasControlCharacter, isSafeUrl } from '@/lib/public-html';
 import type {
     EditorSectionEnvelope,
     FixedPageKey,
@@ -165,8 +165,10 @@ export interface ValidationIssue {
         | 'mediaRequired'
         | 'minItems'
         | 'activeSlideRequired'
-        | 'clientsVisibleEmpty';
+        | 'clientsVisibleEmpty'
+        | 'server';
     params?: Record<string, string | number>;
+    serverMessage?: string;
 }
 
 export interface PageValidationResult {
@@ -780,6 +782,15 @@ function checkOptionalSafeUrl(
     field: string,
     raw: unknown,
 ): void {
+    if (typeof raw !== 'string') {
+        return;
+    }
+
+    if (hasControlCharacter(raw)) {
+        issues.push({ field, messageKey: 'invalidUrl' });
+        return;
+    }
+
     const str = readStringValue(raw);
     if (str !== null && !isSafeUrl(str)) {
         issues.push({ field, messageKey: 'invalidUrl' });
@@ -791,7 +802,17 @@ function checkRequiredSafeUrl(
     field: string,
     raw: unknown,
 ): void {
-    const str = typeof raw === 'string' ? raw.trim() : '';
+    if (typeof raw !== 'string') {
+        issues.push({ field, messageKey: 'required' });
+        return;
+    }
+
+    if (hasControlCharacter(raw)) {
+        issues.push({ field, messageKey: 'invalidUrl' });
+        return;
+    }
+
+    const str = raw.trim();
     if (str === '') {
         issues.push({ field, messageKey: 'required' });
         return;
@@ -887,6 +908,19 @@ export function validateSection(
                 'location_badge_url',
                 data.location_badge_url,
             );
+            checkNullableText(
+                issues,
+                'coordinate_lat',
+                data.coordinate_lat,
+                30,
+            );
+            checkNullableText(
+                issues,
+                'coordinate_lng',
+                data.coordinate_lng,
+                30,
+            );
+            checkNullableText(issues, 'explore_label', data.explore_label, 60);
             checkOptionalSafeUrl(issues, 'explore_url', data.explore_url);
 
             const slides = readArrayValue(data.slides).filter(isPlainRecord);

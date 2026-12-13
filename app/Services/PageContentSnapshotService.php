@@ -5,9 +5,17 @@ namespace App\Services;
 use App\Models\ContentDocument;
 use App\Models\ContentSnapshot;
 use App\Models\Media;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class PageContentSnapshotService
 {
+    public function __construct(
+        private readonly PageContentValidator $validator,
+    ) {}
+
     /**
      * Fixed CMS v1 public pages metadata ordered for admin display.
      *
@@ -69,6 +77,154 @@ class PageContentSnapshotService
         }
 
         return null;
+    }
+
+    /**
+     * Compute a deterministic concurrency token for optimistic locking on draft saves.
+     */
+    public function computeConcurrencyToken(ContentSnapshot $draft): string
+    {
+        $payload = [
+            'id' => $draft->id,
+            'updated_at' => $draft->updated_at?->format('Y-m-d H:i:s.u'),
+            'updated_by' => $draft->updated_by,
+            'content' => $this->normalizeForComparison($draft->content),
+        ];
+
+        return hash(
+            'sha256',
+            json_encode(
+                $payload,
+                JSON_UNESCAPED_UNICODE |
+                    JSON_UNESCAPED_SLASHES |
+                    JSON_THROW_ON_ERROR,
+            ),
+        );
+    }
+
+    /**
+     * Atomically validate, sanitize, lock, persist, and synchronize media references for a page draft.
+     *
+     * Lock ordering:
+     * 1. Parent content_documents row (forUpdate)
+     * 2. Target draft content_snapshots row (forUpdate)
+     * 3. Referenced media rows ordered ascending by id (forUpdate)
+     *
+     * @param  array<array-key, mixed>  $rawContent
+     *
+     * @throws ValidationException
+     */
+    public function saveDraft(
+        string $pageKey,
+        array $rawContent,
+        string $concurrencyToken,
+        User $actor,
+    ): ContentSnapshot {
+        abort_unless($this->isManageablePageKey($pageKey), 404);
+
+        return DB::transaction(function () use (
+            $pageKey,
+            $rawContent,
+            $concurrencyToken,
+            $actor,
+        ): ContentSnapshot {
+            $document = ContentDocument::query()
+                ->where('key', $pageKey)
+                ->where('type', ContentDocument::TYPE_PAGE)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($document === null, 404);
+
+            $draft = ContentSnapshot::query()
+                ->where('document_id', $document->id)
+                ->where('state', ContentSnapshot::STATE_DRAFT)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($draft === null, 404);
+
+            if (
+                ! hash_equals(
+                    $this->computeConcurrencyToken($draft),
+                    $concurrencyToken,
+                )
+            ) {
+                throw ValidationException::withMessages([
+                    'concurrency_token' => __(
+                        'The draft has been updated in another session. Reload the latest draft before saving.',
+                    ),
+                ]);
+            }
+
+            $sanitizedContent = $this->validator->validateAndSanitize(
+                $pageKey,
+                $rawContent,
+            );
+
+            $mediaIds = $this->extractMediaIds($sanitizedContent);
+            sort($mediaIds, SORT_NUMERIC);
+
+            if ($mediaIds !== []) {
+                $existingMedia = Media::query()
+                    ->whereIn('id', $mediaIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get(['id', 'disk', 'path', 'mime_type'])
+                    ->keyBy('id');
+
+                $mediaErrors = [];
+
+                foreach ($mediaIds as $mediaId) {
+                    /** @var Media|null $media */
+                    $media = $existingMedia->get($mediaId);
+
+                    if (
+                        $media === null ||
+                        ! in_array($media->disk, Media::ALLOWED_DISKS, true) ||
+                        ! in_array(
+                            $media->mime_type,
+                            Media::ALLOWED_MIME_TYPES,
+                            true,
+                        ) ||
+                        ! MediaService::isSafeRelativePath($media->path) ||
+                        ! Storage::disk($media->disk)->exists($media->path)
+                    ) {
+                        $message = __(
+                            'Media #:id was not found or is no longer available.',
+                            [
+                                'id' => $mediaId,
+                            ],
+                        );
+
+                        $paths = $this->validator->findMediaFieldPaths(
+                            $sanitizedContent,
+                            $mediaId,
+                        );
+
+                        if ($paths === []) {
+                            $mediaErrors['content.sections'] = $message;
+                        } else {
+                            foreach ($paths as $path) {
+                                $mediaErrors[$path] = $message;
+                            }
+                        }
+                    }
+                }
+
+                if ($mediaErrors !== []) {
+                    throw ValidationException::withMessages($mediaErrors);
+                }
+            }
+
+            $draft->content = $sanitizedContent;
+            $draft->updated_by = $actor->id;
+            $draft->save();
+
+            $draft->media()->sync($mediaIds);
+
+            return $draft->fresh(['updater:id,name']) ?? $draft;
+        });
     }
 
     /**

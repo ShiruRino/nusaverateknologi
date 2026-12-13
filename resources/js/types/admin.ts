@@ -40,6 +40,7 @@ export interface EditorSectionEnvelope {
 export interface PageEditorDraftSnapshot {
     id: number;
     state: 'draft';
+    concurrency_token: string;
     updated_at: string | null;
     updated_by: string | null;
     content: {

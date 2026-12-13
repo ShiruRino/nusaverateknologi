@@ -53,6 +53,8 @@ export function formatValidationIssue(
             return t('admin.pageEditor.validation.activeSlideRequired');
         case 'clientsVisibleEmpty':
             return t('admin.pageEditor.validation.clientsVisibleEmpty');
+        case 'server':
+            return issue.serverMessage ?? t('common.somethingWentWrong');
     }
 }
 
