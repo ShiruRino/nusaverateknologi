@@ -20,6 +20,7 @@ export interface ManagedPageSummary extends FixedPageSummary {
     draft_updated_by: string | null;
     published_at: string | null;
     published_updated_at: string | null;
+    published_updated_by: string | null;
 }
 
 export interface PageEditorPageInfo extends FixedPageSummary {
@@ -27,6 +28,7 @@ export interface PageEditorPageInfo extends FixedPageSummary {
     has_draft: boolean;
     is_published: boolean;
     has_unpublished_changes: boolean;
+    lifecycle_token: string | null;
 }
 
 export interface EditorSectionEnvelope {

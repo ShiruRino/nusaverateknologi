@@ -19,19 +19,25 @@ export default function PublicAbout({
     siteSettings,
     page,
     isPreview = false,
+    previewMeta = null,
 }: PublicPageProps) {
-    const resolvedSiteSettings = siteSettings ?? SITE_SETTINGS_FIXTURE;
-    const resolvedPage = page ?? ABOUT_PAGE_FIXTURE;
+    const resolvedSiteSettings =
+        siteSettings ?? (isPreview ? null : SITE_SETTINGS_FIXTURE);
+    const resolvedPage = page ?? (isPreview ? null : ABOUT_PAGE_FIXTURE);
 
-    const heroSections = resolvedPage.sections.filter(
+    const heroSections = (resolvedPage?.sections ?? []).filter(
         (section) =>
             section.type === 'about_hero' || section.type === 'hero_carousel',
     );
-    const contentSections = resolvedPage.sections.filter(
+    const contentSections = (resolvedPage?.sections ?? []).filter(
         (section) =>
             section.type !== 'about_hero' &&
             section.type !== 'hero_carousel' &&
             isRenderableSection(section),
+    );
+    const isTopBannerHero = heroSections.some(
+        (section) =>
+            section.type === 'about_hero' && section.layout === 'top_banner',
     );
 
     const totalContentSections = Math.max(1, contentSections.length);
@@ -134,11 +140,16 @@ export default function PublicAbout({
         smoothScrollTo(0, 1600);
     };
 
+    if (!resolvedSiteSettings || !resolvedPage) {
+        return null;
+    }
+
     return (
         <PublicLayout
             siteSettings={resolvedSiteSettings}
             pageSubtitle={resolvedPage.page_subtitle}
             isPreview={isPreview}
+            previewMeta={previewMeta}
         >
             <Head title={resolvedPage.seo.title}>
                 <meta
@@ -148,7 +159,13 @@ export default function PublicAbout({
                 />
             </Head>
 
-            <main className="content gd-about">
+            <main
+                className={
+                    isTopBannerHero
+                        ? 'content gd-about is-top-banner-layout'
+                        : 'content gd-about'
+                }
+            >
                 {contentSections.length > 0 ? (
                     <div className="page-scroll-nav">
                         <nav

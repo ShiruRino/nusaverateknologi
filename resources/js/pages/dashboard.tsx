@@ -28,11 +28,15 @@ import type { FixedPageSummary } from '@/types';
 interface DashboardProps {
     adminUsersCount: number;
     fixedPages: FixedPageSummary[];
+    unpublishedPagesCount: number;
+    publishedPagesCount: number;
 }
 
 export default function Dashboard({
     adminUsersCount,
     fixedPages,
+    unpublishedPagesCount,
+    publishedPagesCount,
 }: DashboardProps) {
     const { auth } = usePage().props;
     const { dateLocale, t } = useAdminI18n();
@@ -132,10 +136,18 @@ export default function Dashboard({
 
                         <AdminStatCard
                             label={t('dashboard.stat.draft.label')}
-                            value="—"
-                            badgeLabel={t('common.notConnected')}
-                            badgeTone="pending"
-                            caption={t('dashboard.stat.draft.caption')}
+                            value={unpublishedPagesCount}
+                            badgeLabel={
+                                unpublishedPagesCount > 0
+                                    ? t('dashboard.stat.draft.badgeDirty')
+                                    : t('dashboard.stat.draft.badgeSynced')
+                            }
+                            badgeTone={
+                                unpublishedPagesCount > 0 ? 'pending' : 'ready'
+                            }
+                            caption={t('dashboard.stat.draft.caption', {
+                                published: publishedPagesCount,
+                            })}
                             href={previewIndex()}
                             hrefLabel={t('dashboard.stat.draft.hrefLabel')}
                         />

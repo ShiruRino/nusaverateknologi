@@ -399,8 +399,23 @@ export interface SiteSettingsData {
     social_links: SocialLinkItem[];
 }
 
+export interface PreviewMeta {
+    pageKey: 'home' | 'about' | 'contact';
+    pageTitle: string;
+    editUrl: string;
+    pagesUrl: string;
+    draftUpdatedAt: string | null;
+    draftUpdatedBy: string | null;
+    previewRoutes: {
+        home: string;
+        about: string;
+        contact: string;
+    };
+}
+
 export interface PublicPageProps {
     siteSettings?: SiteSettingsData;
     page?: PageDocumentData;
     isPreview?: boolean;
+    previewMeta?: PreviewMeta | null;
 }

@@ -5,6 +5,7 @@ import { PublicActionLink } from '@/components/public/public-action-link';
 import { ContactMap } from '@/components/public/sections/contact-map';
 import { isSafeUrl } from '@/lib/public-html';
 import { prefersReducedMotion } from '@/lib/public-motion';
+import { usePublicPreview } from '@/lib/public-preview-context';
 import type { ContactSectionData, SiteSettingsData } from '@/types/cms';
 
 interface ContactSectionProps {
@@ -25,6 +26,7 @@ export function ContactSection({
     data,
     siteSettings,
 }: ContactSectionProps) {
+    const { isPreview } = usePublicPreview();
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -63,6 +65,15 @@ export function ContactSection({
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+
+        if (isPreview) {
+            setFeedback({
+                type: 'info',
+                text: 'Preview mode: inquiry submission is disabled so no test records are created.',
+            });
+
+            return;
+        }
 
         const trimmedName = name.trim();
         const trimmedEmail = email.trim();
@@ -277,10 +288,23 @@ export function ContactSection({
                                     <button
                                         className="btn fl-btn color-bg"
                                         type="submit"
+                                        disabled={isPreview}
+                                        aria-disabled={isPreview}
+                                        data-test="contact-submit-button"
                                         tabIndex={isFormOpen ? 0 : -1}
                                     >
                                         <span>{data.submit_label}</span>
                                     </button>
+
+                                    {isPreview ? (
+                                        <p
+                                            className="gd-contact-note"
+                                            data-test="contact-preview-disabled-note"
+                                        >
+                                            Preview mode: inquiry submission is
+                                            disabled to prevent side effects.
+                                        </p>
+                                    ) : null}
 
                                     {data.form_note ? (
                                         <p className="gd-contact-note">

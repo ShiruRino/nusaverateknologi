@@ -362,6 +362,65 @@ final class PageContentValidator
     }
 
     /**
+     * Validate and sanitize a persisted draft snapshot for publishing, applying
+     * publish-readiness rules on top of the full draft schema contract.
+     *
+     * @param  array<array-key, mixed>  $rawContent
+     * @return array{
+     *     schema_version: int,
+     *     seo: array{title: string, description: string},
+     *     page_subtitle: string,
+     *     sections: list<array<string, mixed>>
+     * }
+     *
+     * @throws ValidationException
+     */
+    public function validateForPublish(
+        string $pageKey,
+        array $rawContent,
+    ): array {
+        $canonical = $this->validateAndSanitize($pageKey, $rawContent);
+        $publishErrors = [];
+
+        foreach ($canonical['sections'] as $index => $section) {
+            if (($section['is_visible'] ?? false) !== true) {
+                continue;
+            }
+
+            if (($section['type'] ?? '') === 'clients') {
+                $data = is_array($section['data'] ?? null)
+                    ? $section['data']
+                    : [];
+                $items = is_array($data['items'] ?? null) ? $data['items'] : [];
+                $hasActiveItem = false;
+
+                foreach ($items as $item) {
+                    if (
+                        is_array($item) &&
+                        ($item['is_active'] ?? false) === true
+                    ) {
+                        $hasActiveItem = true;
+
+                        break;
+                    }
+                }
+
+                if (! $hasActiveItem) {
+                    $publishErrors["content.sections.{$index}.data.items"] = $this->msg(
+                        'Visible clients section must have at least 1 active item before publishing.',
+                    );
+                }
+            }
+        }
+
+        if ($publishErrors !== []) {
+            throw ValidationException::withMessages($publishErrors);
+        }
+
+        return $canonical;
+    }
+
+    /**
      * Collect all dot-notated field paths referencing a specific media ID within validated content.
      *
      * @param  array<string, mixed>  $content

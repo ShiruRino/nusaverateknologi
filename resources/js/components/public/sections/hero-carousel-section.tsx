@@ -34,7 +34,10 @@ export function HeroCarouselSection({
     const [displayedCounter, setDisplayedCounter] = useState(1);
     const [counterPhase, setCounterPhase] = useState<CounterPhase>('idle');
     const [hasChangedSlide, setHasChangedSlide] = useState(false);
-    const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion());
+    const autoplayDisabled = data.autoplay_ms === 0;
+    const [isPlaying, setIsPlaying] = useState(
+        () => !autoplayDisabled && !prefersReducedMotion(),
+    );
 
     const progressRef = useRef<HTMLDivElement>(null);
     const circleDecRef = useRef<HTMLDivElement>(null);
@@ -96,7 +99,7 @@ export function HeroCarouselSection({
     };
 
     useEffect(() => {
-        if (!isPlaying || slideCount <= 1) {
+        if (!isPlaying || autoplayDisabled || slideCount <= 1) {
             return;
         }
 
@@ -108,7 +111,7 @@ export function HeroCarouselSection({
         return () => {
             window.clearInterval(timer);
         };
-    }, [isPlaying, slideCount, intervalMs, currentIndex]);
+    }, [isPlaying, autoplayDisabled, slideCount, intervalMs, currentIndex]);
 
     useEffect(() => {
         const progressEl = progressRef.current;
@@ -120,10 +123,15 @@ export function HeroCarouselSection({
 
         progressEl.classList.remove('act-slider');
         void progressEl.offsetWidth;
-        if (isPlaying && slideCount > 1 && !reducedMotion) {
+        if (
+            isPlaying &&
+            !autoplayDisabled &&
+            slideCount > 1 &&
+            !reducedMotion
+        ) {
             progressEl.classList.add('act-slider');
         }
-    }, [currentIndex, isPlaying, slideCount]);
+    }, [currentIndex, isPlaying, autoplayDisabled, slideCount]);
 
     useEffect(() => {
         if (prevIndexRef.current === currentIndex) {
@@ -336,7 +344,7 @@ export function HeroCarouselSection({
                     </div>
                 </div>
 
-                {data.show_code_panel ? (
+                {layout !== 'centered_banner' && data.show_code_panel ? (
                     <div
                         className="gd-hero-panel reveal-right"
                         data-reveal-delay="260"

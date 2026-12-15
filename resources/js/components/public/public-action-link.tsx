@@ -2,6 +2,10 @@ import { Link } from '@inertiajs/react';
 import type { MouseEvent, ReactNode } from 'react';
 import { isAnchorUrl, isExternalUrl, isSafeUrl } from '@/lib/public-html';
 import { smoothScrollTo } from '@/lib/public-motion';
+import {
+    resolvePreviewInternalHref,
+    usePublicPreview,
+} from '@/lib/public-preview-context';
 
 interface PublicActionLinkProps {
     href: string | null | undefined;
@@ -18,6 +22,8 @@ export function PublicActionLink({
     onClick,
     ariaLabel,
 }: PublicActionLinkProps) {
+    const { isPreview, previewMeta } = usePublicPreview();
+
     if (!isSafeUrl(href)) {
         return (
             <span className={className} aria-label={ariaLabel}>
@@ -92,9 +98,13 @@ export function PublicActionLink({
         );
     }
 
+    const resolvedHref = isPreview
+        ? resolvePreviewInternalHref(safeHref, previewMeta)
+        : safeHref;
+
     return (
         <Link
-            href={safeHref}
+            href={resolvedHref}
             className={className}
             onClick={onClick}
             aria-label={ariaLabel}

@@ -14,7 +14,81 @@ class PageContentSnapshotService
 {
     public function __construct(
         private readonly PageContentValidator $validator,
+        private readonly PublicContentResolver $publicContentResolver,
     ) {}
+
+    /**
+     * Build database-backed lifecycle summaries for the three fixed CMS pages.
+     *
+     * @return list<array{
+     *     key: string,
+     *     title: string,
+     *     path: string,
+     *     essential_section: string,
+     *     summary: string,
+     *     has_document: bool,
+     *     has_draft: bool,
+     *     is_published: bool,
+     *     has_unpublished_changes: bool,
+     *     draft_section_count: int,
+     *     draft_visible_section_count: int,
+     *     published_section_count: int,
+     *     draft_updated_at: string|null,
+     *     draft_updated_by: string|null,
+     *     published_at: string|null,
+     *     published_updated_at: string|null,
+     *     published_updated_by: string|null
+     * }>
+     */
+    public function managedPagesSummary(): array
+    {
+        $documentsByKey = ContentDocument::query()
+            ->where('type', ContentDocument::TYPE_PAGE)
+            ->whereIn('key', ContentDocument::PAGE_KEYS)
+            ->with([
+                'draftSnapshot.updater:id,name',
+                'publishedSnapshot.updater:id,name',
+            ])
+            ->get()
+            ->keyBy('key');
+
+        $pages = [];
+
+        foreach ($this->fixedPagesMetadata() as $metadata) {
+            /** @var ContentDocument|null $document */
+            $document = $documentsByKey->get($metadata['key']);
+            $draft = $document?->draftSnapshot;
+            $published = $document?->publishedSnapshot;
+
+            $draftCounts = $this->countSections($draft?->content);
+            $publishedCounts = $this->countSections($published?->content);
+
+            $pages[] = [
+                'key' => $metadata['key'],
+                'title' => $metadata['title'],
+                'path' => $metadata['path'],
+                'essential_section' => $metadata['essential_section'],
+                'summary' => $metadata['summary'],
+                'has_document' => $document !== null,
+                'has_draft' => $draft !== null,
+                'is_published' => $published !== null,
+                'has_unpublished_changes' => $this->hasUnpublishedChanges(
+                    $draft,
+                    $published,
+                ),
+                'draft_section_count' => $draftCounts['total'],
+                'draft_visible_section_count' => $draftCounts['visible'],
+                'published_section_count' => $publishedCounts['total'],
+                'draft_updated_at' => $draft?->updated_at?->toIso8601String(),
+                'draft_updated_by' => $draft?->updater?->name,
+                'published_at' => $published?->published_at?->toIso8601String(),
+                'published_updated_at' => $published?->updated_at?->toIso8601String(),
+                'published_updated_by' => $published?->updater?->name,
+            ];
+        }
+
+        return $pages;
+    }
 
     /**
      * Fixed CMS v1 public pages metadata ordered for admin display.
@@ -103,6 +177,44 @@ class PageContentSnapshotService
     }
 
     /**
+     * Compute a deterministic lifecycle concurrency token combining both draft and
+     * published snapshot identity, timestamps, actors, and canonical content.
+     */
+    public function computeLifecycleToken(
+        ContentSnapshot $draft,
+        ?ContentSnapshot $published,
+    ): string {
+        $payload = [
+            'draft' => $this->computeConcurrencyToken($draft),
+            'published' => $published !== null
+                ? [
+                    'id' => $published->id,
+                    'published_at' => $published->published_at?->format(
+                        'Y-m-d H:i:s.u',
+                    ),
+                    'updated_at' => $published->updated_at?->format(
+                        'Y-m-d H:i:s.u',
+                    ),
+                    'updated_by' => $published->updated_by,
+                    'content' => $this->normalizeForComparison(
+                        $published->content,
+                    ),
+                ]
+                : null,
+        ];
+
+        return hash(
+            'sha256',
+            json_encode(
+                $payload,
+                JSON_UNESCAPED_UNICODE |
+                    JSON_UNESCAPED_SLASHES |
+                    JSON_THROW_ON_ERROR,
+            ),
+        );
+    }
+
+    /**
      * Atomically validate, sanitize, lock, persist, and synchronize media references for a page draft.
      *
      * Lock ordering:
@@ -165,57 +277,7 @@ class PageContentSnapshotService
             $mediaIds = $this->extractMediaIds($sanitizedContent);
             sort($mediaIds, SORT_NUMERIC);
 
-            if ($mediaIds !== []) {
-                $existingMedia = Media::query()
-                    ->whereIn('id', $mediaIds)
-                    ->orderBy('id')
-                    ->lockForUpdate()
-                    ->get(['id', 'disk', 'path', 'mime_type'])
-                    ->keyBy('id');
-
-                $mediaErrors = [];
-
-                foreach ($mediaIds as $mediaId) {
-                    /** @var Media|null $media */
-                    $media = $existingMedia->get($mediaId);
-
-                    if (
-                        $media === null ||
-                        ! in_array($media->disk, Media::ALLOWED_DISKS, true) ||
-                        ! in_array(
-                            $media->mime_type,
-                            Media::ALLOWED_MIME_TYPES,
-                            true,
-                        ) ||
-                        ! MediaService::isSafeRelativePath($media->path) ||
-                        ! Storage::disk($media->disk)->exists($media->path)
-                    ) {
-                        $message = __(
-                            'Media #:id was not found or is no longer available.',
-                            [
-                                'id' => $mediaId,
-                            ],
-                        );
-
-                        $paths = $this->validator->findMediaFieldPaths(
-                            $sanitizedContent,
-                            $mediaId,
-                        );
-
-                        if ($paths === []) {
-                            $mediaErrors['content.sections'] = $message;
-                        } else {
-                            foreach ($paths as $path) {
-                                $mediaErrors[$path] = $message;
-                            }
-                        }
-                    }
-                }
-
-                if ($mediaErrors !== []) {
-                    throw ValidationException::withMessages($mediaErrors);
-                }
-            }
+            $this->lockAndVerifyMediaAvailability($mediaIds, $sanitizedContent);
 
             $draft->content = $sanitizedContent;
             $draft->updated_by = $actor->id;
@@ -225,6 +287,437 @@ class PageContentSnapshotService
 
             return $draft->fresh(['updater:id,name']) ?? $draft;
         });
+    }
+
+    /**
+     * Atomically validate and publish the persisted draft snapshot to the published snapshot.
+     *
+     * Lock ordering:
+     * 1. Parent content_documents row (forUpdate)
+     * 2. Draft content_snapshots row (forUpdate)
+     * 3. Existing published content_snapshots row, if any (forUpdate)
+     * 4. Referenced media rows ordered ascending by id (forUpdate)
+     *
+     * @return array{
+     *     draft: ContentSnapshot,
+     *     published: ContentSnapshot,
+     *     published_changed: bool
+     * }
+     *
+     * @throws ValidationException
+     */
+    public function publishDraft(
+        string $pageKey,
+        string $concurrencyToken,
+        string $lifecycleToken,
+        User $actor,
+    ): array {
+        abort_unless($this->isManageablePageKey($pageKey), 404);
+
+        return DB::transaction(function () use (
+            $pageKey,
+            $concurrencyToken,
+            $lifecycleToken,
+            $actor,
+        ): array {
+            $document = ContentDocument::query()
+                ->where('key', $pageKey)
+                ->where('type', ContentDocument::TYPE_PAGE)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($document === null, 404);
+
+            $draft = ContentSnapshot::query()
+                ->where('document_id', $document->id)
+                ->where('state', ContentSnapshot::STATE_DRAFT)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($draft === null, 404);
+
+            $published = ContentSnapshot::query()
+                ->where('document_id', $document->id)
+                ->where('state', ContentSnapshot::STATE_PUBLISHED)
+                ->lockForUpdate()
+                ->first();
+
+            if (
+                ! hash_equals(
+                    $this->computeConcurrencyToken($draft),
+                    $concurrencyToken,
+                ) ||
+                ! hash_equals(
+                    $this->computeLifecycleToken($draft, $published),
+                    $lifecycleToken,
+                )
+            ) {
+                throw ValidationException::withMessages([
+                    'concurrency_token' => __(
+                        'The page draft or published state has changed in another session. Reload the latest state before continuing.',
+                    ),
+                ]);
+            }
+
+            $canonicalContent = $this->validator->validateForPublish(
+                $pageKey,
+                $draft->content,
+            );
+
+            $mediaIds = $this->extractMediaIds($canonicalContent);
+            sort($mediaIds, SORT_NUMERIC);
+
+            $this->lockAndVerifyMediaAvailability($mediaIds, $canonicalContent);
+
+            $normalizedCanonical = $this->normalizeForComparison(
+                $canonicalContent,
+            );
+            $draftNeedsCanonicalSync =
+                $this->normalizeForComparison($draft->content) !==
+                $normalizedCanonical;
+
+            if ($published !== null && ! $draftNeedsCanonicalSync) {
+                $publishedMatchesContent =
+                    $this->normalizeForComparison($published->content) ===
+                    $normalizedCanonical;
+
+                if ($publishedMatchesContent) {
+                    $publishedMediaIds = $published
+                        ->media()
+                        ->pluck('media.id')
+                        ->map(static fn (mixed $id): int => (int) $id)
+                        ->sort()
+                        ->values()
+                        ->all();
+
+                    if ($publishedMediaIds === $mediaIds) {
+                        return [
+                            'draft' => $draft->fresh(['updater:id,name']) ??
+                                $draft,
+                            'published' => $published->fresh([
+                                'updater:id,name',
+                            ]) ?? $published,
+                            'published_changed' => false,
+                        ];
+                    }
+                }
+            }
+
+            if ($draftNeedsCanonicalSync) {
+                $draft->content = $canonicalContent;
+                $draft->updated_by = $actor->id;
+                $draft->save();
+                $draft->media()->sync($mediaIds);
+            }
+
+            if ($published === null) {
+                $published = ContentSnapshot::query()->create([
+                    'document_id' => $document->id,
+                    'state' => ContentSnapshot::STATE_PUBLISHED,
+                    'content' => $canonicalContent,
+                    'updated_by' => $actor->id,
+                    'published_at' => now(),
+                ]);
+            } else {
+                $published->content = $canonicalContent;
+                $published->updated_by = $actor->id;
+                $published->published_at = now();
+                $published->save();
+            }
+
+            $published->media()->sync($mediaIds);
+
+            return [
+                'draft' => $draft->fresh(['updater:id,name']) ?? $draft,
+                'published' => $published->fresh(['updater:id,name']) ??
+                    $published,
+                'published_changed' => true,
+            ];
+        });
+    }
+
+    /**
+     * Atomically discard persisted draft changes by restoring the last published snapshot
+     * content and re-synchronizing draft media pivots without altering published data.
+     *
+     * Lock ordering:
+     * 1. Parent content_documents row (forUpdate)
+     * 2. Draft content_snapshots row (forUpdate)
+     * 3. Published content_snapshots row (forUpdate)
+     * 4. Referenced media rows ordered ascending by id (forUpdate)
+     *
+     * @return array{
+     *     draft: ContentSnapshot,
+     *     published: ContentSnapshot,
+     *     draft_changed: bool
+     * }
+     *
+     * @throws ValidationException
+     */
+    public function discardDraft(
+        string $pageKey,
+        string $concurrencyToken,
+        string $lifecycleToken,
+        User $actor,
+    ): array {
+        abort_unless($this->isManageablePageKey($pageKey), 404);
+
+        return DB::transaction(function () use (
+            $pageKey,
+            $concurrencyToken,
+            $lifecycleToken,
+            $actor,
+        ): array {
+            $document = ContentDocument::query()
+                ->where('key', $pageKey)
+                ->where('type', ContentDocument::TYPE_PAGE)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($document === null, 404);
+
+            $draft = ContentSnapshot::query()
+                ->where('document_id', $document->id)
+                ->where('state', ContentSnapshot::STATE_DRAFT)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($draft === null, 404);
+
+            $published = ContentSnapshot::query()
+                ->where('document_id', $document->id)
+                ->where('state', ContentSnapshot::STATE_PUBLISHED)
+                ->lockForUpdate()
+                ->first();
+
+            if ($published === null) {
+                throw ValidationException::withMessages([
+                    'discard' => __(
+                        'Cannot discard draft because no published snapshot exists for this page yet.',
+                    ),
+                ]);
+            }
+
+            if (
+                ! hash_equals(
+                    $this->computeConcurrencyToken($draft),
+                    $concurrencyToken,
+                ) ||
+                ! hash_equals(
+                    $this->computeLifecycleToken($draft, $published),
+                    $lifecycleToken,
+                )
+            ) {
+                throw ValidationException::withMessages([
+                    'concurrency_token' => __(
+                        'The page draft or published state has changed in another session. Reload the latest state before continuing.',
+                    ),
+                ]);
+            }
+
+            $canonicalPublished = $this->validator->validateAndSanitize(
+                $pageKey,
+                $published->content,
+            );
+
+            $mediaIds = $this->extractMediaIds($canonicalPublished);
+            sort($mediaIds, SORT_NUMERIC);
+
+            $this->lockAndVerifyMediaAvailability(
+                $mediaIds,
+                $canonicalPublished,
+            );
+
+            $normalizedPublished = $this->normalizeForComparison(
+                $canonicalPublished,
+            );
+
+            if (
+                $this->normalizeForComparison($draft->content) ===
+                $normalizedPublished
+            ) {
+                $draftMediaIds = $draft
+                    ->media()
+                    ->pluck('media.id')
+                    ->map(static fn (mixed $id): int => (int) $id)
+                    ->sort()
+                    ->values()
+                    ->all();
+
+                if ($draftMediaIds === $mediaIds) {
+                    return [
+                        'draft' => $draft->fresh(['updater:id,name']) ?? $draft,
+                        'published' => $published->fresh(['updater:id,name']) ??
+                            $published,
+                        'draft_changed' => false,
+                    ];
+                }
+            }
+
+            $draft->content = $canonicalPublished;
+            $draft->updated_by = $actor->id;
+            $draft->save();
+
+            $draft->media()->sync($mediaIds);
+
+            return [
+                'draft' => $draft->fresh(['updater:id,name']) ?? $draft,
+                'published' => $published->fresh(['updater:id,name']) ??
+                    $published,
+                'draft_changed' => true,
+            ];
+        });
+    }
+
+    /**
+     * Build read-only private preview props combining the persisted page draft snapshot
+     * with the published site_settings snapshot (never falling back to fixtures).
+     *
+     * @return array{
+     *     page: array<string, mixed>,
+     *     siteSettings: array<string, mixed>,
+     *     draft: ContentSnapshot,
+     *     metadata: array{
+     *         key: string,
+     *         title: string,
+     *         path: string,
+     *         essential_section: string,
+     *         summary: string
+     *     }
+     * }
+     */
+    public function buildPrivatePreviewData(string $pageKey): array
+    {
+        abort_unless($this->isManageablePageKey($pageKey), 404);
+
+        $metadata = $this->pageMetadata($pageKey);
+        abort_if($metadata === null, 404);
+
+        $pageDocument = ContentDocument::query()
+            ->where('key', $pageKey)
+            ->where('type', ContentDocument::TYPE_PAGE)
+            ->with(['draftSnapshot.updater:id,name'])
+            ->first();
+
+        $draft = $pageDocument?->draftSnapshot;
+        abort_if($draft === null, 404);
+
+        try {
+            $canonicalDraft = $this->validator->validateAndSanitize(
+                $pageKey,
+                $draft->content,
+            );
+        } catch (ValidationException) {
+            abort(
+                422,
+                __(
+                    'Draft content does not match the CMS schema and cannot be previewed.',
+                ),
+            );
+        }
+
+        $settingsDocument = ContentDocument::query()
+            ->where('key', ContentDocument::KEY_SITE_SETTINGS)
+            ->where('type', ContentDocument::TYPE_GLOBAL_SETTINGS)
+            ->with(['publishedSnapshot'])
+            ->first();
+
+        $publishedSettings = $settingsDocument?->publishedSnapshot;
+        abort_if($publishedSettings === null, 404);
+
+        $mediaIds = array_values(
+            array_unique(
+                array_merge(
+                    $this->extractMediaIds($canonicalDraft),
+                    $this->extractMediaIds($publishedSettings->content),
+                ),
+            ),
+        );
+
+        $mediaUrlsById = $this->publicContentResolver->resolveMediaUrlMap(
+            $mediaIds,
+        );
+
+        return [
+            'page' => $this->publicContentResolver->resolvePageContent(
+                $canonicalDraft,
+                $mediaUrlsById,
+            ),
+            'siteSettings' => $this->publicContentResolver->resolveSiteSettings(
+                $publishedSettings->content,
+                $mediaUrlsById,
+            ),
+            'draft' => $draft,
+            'metadata' => $metadata,
+        ];
+    }
+
+    /**
+     * Lock referenced media rows in ascending ID order and verify existence, allowed disk,
+     * allowed MIME type, safe relative path, and physical file presence.
+     *
+     * @param  list<int>  $mediaIds
+     * @param  array<string, mixed>  $canonicalContent
+     *
+     * @throws ValidationException
+     */
+    private function lockAndVerifyMediaAvailability(
+        array $mediaIds,
+        array $canonicalContent,
+    ): void {
+        if ($mediaIds === []) {
+            return;
+        }
+
+        $existingMedia = Media::query()
+            ->whereIn('id', $mediaIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get(['id', 'disk', 'path', 'mime_type'])
+            ->keyBy('id');
+
+        $mediaErrors = [];
+
+        foreach ($mediaIds as $mediaId) {
+            /** @var Media|null $media */
+            $media = $existingMedia->get($mediaId);
+
+            if (
+                $media === null ||
+                ! in_array($media->disk, Media::ALLOWED_DISKS, true) ||
+                ! in_array(
+                    $media->mime_type,
+                    Media::ALLOWED_MIME_TYPES,
+                    true,
+                ) ||
+                ! MediaService::isSafeRelativePath($media->path) ||
+                ! Storage::disk($media->disk)->exists($media->path)
+            ) {
+                $message = __(
+                    'Media #:id was not found or is no longer available.',
+                    [
+                        'id' => $mediaId,
+                    ],
+                );
+
+                $paths = $this->validator->findMediaFieldPaths(
+                    $canonicalContent,
+                    $mediaId,
+                );
+
+                if ($paths === []) {
+                    $mediaErrors['content.sections'] = $message;
+                } else {
+                    foreach ($paths as $path) {
+                        $mediaErrors[$path] = $message;
+                    }
+                }
+            }
+        }
+
+        if ($mediaErrors !== []) {
+            throw ValidationException::withMessages($mediaErrors);
+        }
     }
 
     /**

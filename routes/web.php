@@ -47,6 +47,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ])
                 ->whereIn('key', ContentDocument::PAGE_KEYS)
                 ->name('pages.draft.update');
+            Route::get('pages/{key}/preview', [
+                PageManagementController::class,
+                'preview',
+            ])
+                ->whereIn('key', ContentDocument::PAGE_KEYS)
+                ->name('pages.preview');
+            Route::post('pages/{key}/publish', [
+                PageManagementController::class,
+                'publish',
+            ])
+                ->whereIn('key', ContentDocument::PAGE_KEYS)
+                ->name('pages.publish');
+            Route::post('pages/{key}/discard', [
+                PageManagementController::class,
+                'discard',
+            ])
+                ->whereIn('key', ContentDocument::PAGE_KEYS)
+                ->name('pages.discard');
             Route::get('media', [MediaLibraryController::class, 'index'])->name(
                 'media.index',
             );

@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 @php
     $isPublicPage = str_starts_with($page['component'] ?? '', 'public/');
+    $isPreviewPage = (bool) ($page['props']['isPreview'] ?? false);
 @endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ! $isPublicPage && ($appearance ?? 'light') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        @if ($isPreviewPage)
+            <meta name="robots" content="noindex, nofollow">
+        @endif
 
         @unless ($isPublicPage)
             {{-- Inline script to apply stored appearance or default light mode immediately --}}

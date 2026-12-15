@@ -19,8 +19,10 @@ import {
     RefreshCw,
     RotateCcw,
     Save,
+    Send,
     ShieldAlert,
     Trash2,
+    Undo2,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdminStatusBadge } from '@/components/admin/admin-status-badge';
@@ -62,7 +64,13 @@ import {
 } from '@/lib/page-section-registry';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
-import { edit as pageEdit, index as pagesIndex } from '@/routes/admin/pages';
+import {
+    discard as discardDraft,
+    edit as pageEdit,
+    index as pagesIndex,
+    preview as pagePreview,
+    publish as publishDraft,
+} from '@/routes/admin/pages';
 import { update as updateDraft } from '@/routes/admin/pages/draft';
 import { update as updateLocale } from '@/routes/locale';
 import type {
@@ -121,6 +129,9 @@ export default function AdminPageEdit({
     const [concurrencyToken, setConcurrencyToken] = useState<string | null>(
         () => draft?.concurrency_token ?? null,
     );
+    const [lifecycleToken, setLifecycleToken] = useState<string | null>(
+        () => page.lifecycle_token ?? null,
+    );
     const [draftContent, setDraftContent] =
         useState<PageEditorDraftContent | null>(() =>
             draft ? deepClone(draft.content) : null,
@@ -132,7 +143,9 @@ export default function AdminPageEdit({
         () => draft?.content.sections[0]?.id ?? null,
     );
 
-    const [isSaving, setIsSaving] = useState(false);
+    const [activeMutation, setActiveMutation] = useState<
+        null | 'save' | 'publish' | 'discard'
+    >(null);
     const [serverErrors, setServerErrors] = useState<Record<string, string>>(
         {},
     );
@@ -142,10 +155,19 @@ export default function AdminPageEdit({
         useState<EditorSectionEnvelope | null>(null);
     const [resetDialogOpen, setResetDialogOpen] = useState(false);
     const [reloadDialogOpen, setReloadDialogOpen] = useState(false);
+    const [publishDialogOpen, setPublishDialogOpen] = useState(false);
+    const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
     const [pendingLeaveVisit, setPendingLeaveVisit] =
         useState<PendingVisit | null>(null);
 
-    const isSavingRef = useRef(false);
+    const isSaving = activeMutation === 'save';
+    const isPublishing = activeMutation === 'publish';
+    const isDiscarding = activeMutation === 'discard';
+    const isMutating = activeMutation !== null;
+
+    const activeMutationRef = useRef<null | 'save' | 'publish' | 'discard'>(
+        null,
+    );
     const draftContentRef = useRef<PageEditorDraftContent | null>(draftContent);
     draftContentRef.current = draftContent;
 
@@ -159,6 +181,7 @@ export default function AdminPageEdit({
             const nextContent = draft ? deepClone(draft.content) : null;
             setBaselineContent(nextContent ? deepClone(nextContent) : null);
             setConcurrencyToken(draft?.concurrency_token ?? null);
+            setLifecycleToken(page.lifecycle_token ?? null);
             setDraftContent(nextContent);
             setLocalMediaReferences({ ...mediaReferences });
             setSelectedSectionId(nextContent?.sections[0]?.id ?? null);
@@ -168,9 +191,11 @@ export default function AdminPageEdit({
             setSectionPendingDelete(null);
             setResetDialogOpen(false);
             setReloadDialogOpen(false);
+            setPublishDialogOpen(false);
+            setDiscardDialogOpen(false);
             setPendingLeaveVisit(null);
         }
-    }, [page.key, draft, mediaReferences]);
+    }, [page.key, page.lifecycle_token, draft, mediaReferences]);
 
     const sections = useMemo(
         () => draftContent?.sections ?? [],
@@ -362,6 +387,8 @@ export default function AdminPageEdit({
     useEffect(() => {
         const localePath = updateLocale.url().replace(/\/+$/, '');
         const saveDraftPath = updateDraft.url(page.key).replace(/\/+$/, '');
+        const publishPath = publishDraft.url(page.key).replace(/\/+$/, '');
+        const discardPath = discardDraft.url(page.key).replace(/\/+$/, '');
 
         const unsubscribe = router.on('before', (event) => {
             if (allowNavigationRef.current || !hasDirtyRef.current) {
@@ -381,6 +408,13 @@ export default function AdminPageEdit({
             }
 
             if (method === 'put' && targetPath === saveDraftPath) {
+                return;
+            }
+
+            if (
+                method === 'post' &&
+                (targetPath === publishPath || targetPath === discardPath)
+            ) {
                 return;
             }
 
@@ -644,9 +678,25 @@ export default function AdminPageEdit({
         setSectionPendingDelete(null);
     };
 
+    const applyServerErrors = (errors: Record<string, string>) => {
+        const normalizedErrors: Record<string, string> = {};
+        for (const [key, value] of Object.entries(errors)) {
+            if (typeof value === 'string' && value.trim() !== '') {
+                normalizedErrors[key] = value;
+            }
+        }
+
+        if (Object.hasOwn(normalizedErrors, 'concurrency_token')) {
+            setConflictError(normalizedErrors.concurrency_token);
+            delete normalizedErrors.concurrency_token;
+        }
+
+        setServerErrors(normalizedErrors);
+    };
+
     const handleSaveDraft = () => {
         if (
-            isSavingRef.current ||
+            activeMutationRef.current !== null ||
             !draft ||
             !draftContent ||
             !concurrencyToken
@@ -654,8 +704,8 @@ export default function AdminPageEdit({
             return;
         }
 
-        isSavingRef.current = true;
-        setIsSaving(true);
+        activeMutationRef.current = 'save';
+        setActiveMutation('save');
         setServerErrors({});
         setConflictError(null);
 
@@ -680,6 +730,7 @@ export default function AdminPageEdit({
                     const savedClone = deepClone(nextProps.draft.content);
                     setBaselineContent(savedClone);
                     setConcurrencyToken(nextProps.draft.concurrency_token);
+                    setLifecycleToken(nextProps.page.lifecycle_token ?? null);
                     setLocalMediaReferences((prev) => ({
                         ...prev,
                         ...nextProps.mediaReferences,
@@ -695,30 +746,146 @@ export default function AdminPageEdit({
                     }
                 },
                 onError: (errors) => {
-                    const normalizedErrors: Record<string, string> = {};
-                    for (const [key, value] of Object.entries(errors)) {
-                        if (typeof value === 'string' && value.trim() !== '') {
-                            normalizedErrors[key] = value;
-                        }
-                    }
-
-                    if (Object.hasOwn(normalizedErrors, 'concurrency_token')) {
-                        setConflictError(normalizedErrors.concurrency_token);
-                        delete normalizedErrors.concurrency_token;
-                    }
-
-                    setServerErrors(normalizedErrors);
+                    applyServerErrors(errors);
                 },
                 onFinish: () => {
-                    isSavingRef.current = false;
-                    setIsSaving(false);
+                    activeMutationRef.current = null;
+                    setActiveMutation(null);
+                },
+            },
+        );
+    };
+
+    const handleConfirmPublish = () => {
+        if (
+            activeMutationRef.current !== null ||
+            hasLocalUnsavedChanges ||
+            !draft ||
+            !concurrencyToken ||
+            !lifecycleToken
+        ) {
+            return;
+        }
+
+        activeMutationRef.current = 'publish';
+        setActiveMutation('publish');
+        setServerErrors({});
+        setConflictError(null);
+
+        router.post(
+            publishDraft.url(page.key),
+            {
+                concurrency_token: concurrencyToken,
+                lifecycle_token: lifecycleToken,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: (nextPage) => {
+                    const nextProps =
+                        nextPage.props as unknown as AdminPageEditProps;
+                    setPublishDialogOpen(false);
+                    if (!nextProps.draft) {
+                        return;
+                    }
+
+                    const syncedClone = deepClone(nextProps.draft.content);
+                    setBaselineContent(deepClone(syncedClone));
+                    setDraftContent(syncedClone);
+                    setConcurrencyToken(nextProps.draft.concurrency_token);
+                    setLifecycleToken(nextProps.page.lifecycle_token ?? null);
+                    setLocalMediaReferences({ ...nextProps.mediaReferences });
+                    setSelectedSectionId((currentId) => {
+                        if (
+                            currentId &&
+                            syncedClone.sections.some(
+                                (section) => section.id === currentId,
+                            )
+                        ) {
+                            return currentId;
+                        }
+
+                        return syncedClone.sections[0]?.id ?? null;
+                    });
+                },
+                onError: (errors) => {
+                    setPublishDialogOpen(false);
+                    applyServerErrors(errors);
+                },
+                onFinish: () => {
+                    activeMutationRef.current = null;
+                    setActiveMutation(null);
+                },
+            },
+        );
+    };
+
+    const handleConfirmDiscard = () => {
+        if (
+            activeMutationRef.current !== null ||
+            !draft ||
+            !page.is_published ||
+            !concurrencyToken ||
+            !lifecycleToken
+        ) {
+            return;
+        }
+
+        activeMutationRef.current = 'discard';
+        setActiveMutation('discard');
+        setServerErrors({});
+        setConflictError(null);
+
+        router.post(
+            discardDraft.url(page.key),
+            {
+                concurrency_token: concurrencyToken,
+                lifecycle_token: lifecycleToken,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: (nextPage) => {
+                    const nextProps =
+                        nextPage.props as unknown as AdminPageEditProps;
+                    setDiscardDialogOpen(false);
+                    if (!nextProps.draft) {
+                        return;
+                    }
+
+                    const restoredClone = deepClone(nextProps.draft.content);
+                    setBaselineContent(deepClone(restoredClone));
+                    setDraftContent(restoredClone);
+                    setConcurrencyToken(nextProps.draft.concurrency_token);
+                    setLifecycleToken(nextProps.page.lifecycle_token ?? null);
+                    setLocalMediaReferences({ ...nextProps.mediaReferences });
+                    setSelectedSectionId((currentId) => {
+                        if (
+                            currentId &&
+                            restoredClone.sections.some(
+                                (section) => section.id === currentId,
+                            )
+                        ) {
+                            return currentId;
+                        }
+
+                        return restoredClone.sections[0]?.id ?? null;
+                    });
+                },
+                onError: (errors) => {
+                    setDiscardDialogOpen(false);
+                    applyServerErrors(errors);
+                },
+                onFinish: () => {
+                    activeMutationRef.current = null;
+                    setActiveMutation(null);
                 },
             },
         );
     };
 
     const executeReloadLatestDraft = () => {
-        if (isSavingRef.current) {
+        if (activeMutationRef.current !== null) {
             return;
         }
 
@@ -736,11 +903,14 @@ export default function AdminPageEdit({
 
                 setBaselineContent(nextContent ? deepClone(nextContent) : null);
                 setConcurrencyToken(nextProps.draft?.concurrency_token ?? null);
+                setLifecycleToken(nextProps.page.lifecycle_token ?? null);
                 setDraftContent(nextContent);
                 setLocalMediaReferences({ ...nextProps.mediaReferences });
                 setServerErrors({});
                 setConflictError(null);
                 setResetDialogOpen(false);
+                setPublishDialogOpen(false);
+                setDiscardDialogOpen(false);
 
                 if (nextContent) {
                     setSelectedSectionId((currentId) => {
@@ -983,7 +1153,7 @@ export default function AdminPageEdit({
                                     size="sm"
                                     variant="outline"
                                     disabled={
-                                        !hasLocalUnsavedChanges || isSaving
+                                        !hasLocalUnsavedChanges || isMutating
                                     }
                                     onClick={() => setResetDialogOpen(true)}
                                     data-test="editor-reset-local"
@@ -996,11 +1166,54 @@ export default function AdminPageEdit({
                                 <Button
                                     type="button"
                                     size="sm"
+                                    variant="outline"
+                                    disabled={
+                                        !page.is_published ||
+                                        !page.has_unpublished_changes ||
+                                        !concurrencyToken ||
+                                        !lifecycleToken ||
+                                        isMutating
+                                    }
+                                    onClick={() => setDiscardDialogOpen(true)}
+                                    data-test="editor-discard-draft"
+                                    className="h-9 rounded-full px-3.5 text-xs font-semibold"
+                                >
+                                    {isDiscarding ? (
+                                        <Loader2 className="size-3.5 animate-spin" />
+                                    ) : (
+                                        <Undo2 className="size-3.5" />
+                                    )}
+                                    {isDiscarding
+                                        ? t('admin.pageEditor.discardingDraft')
+                                        : t('admin.pageEditor.discardDraft')}
+                                </Button>
+
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    asChild
+                                    className="h-9 rounded-full px-3.5 text-xs font-semibold"
+                                    data-test="editor-preview-draft"
+                                >
+                                    <a
+                                        href={pagePreview.url(page.key)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <Eye className="size-3.5" />
+                                        {t('admin.pageEditor.previewDraft')}
+                                    </a>
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
                                     disabled={
                                         !draft ||
                                         !draftContent ||
                                         !concurrencyToken ||
-                                        isSaving
+                                        isMutating
                                     }
                                     onClick={handleSaveDraft}
                                     data-test="editor-save-draft"
@@ -1015,14 +1228,38 @@ export default function AdminPageEdit({
                                         ? t('admin.pageEditor.savingDraft')
                                         : t('admin.pageEditor.saveDraft')}
                                 </Button>
+
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={
+                                        !draft ||
+                                        !draftContent ||
+                                        !concurrencyToken ||
+                                        !lifecycleToken ||
+                                        isMutating
+                                    }
+                                    onClick={() => setPublishDialogOpen(true)}
+                                    data-test="editor-publish-draft"
+                                    className="h-9 rounded-full px-4 text-xs font-semibold"
+                                >
+                                    {isPublishing ? (
+                                        <Loader2 className="size-3.5 animate-spin" />
+                                    ) : (
+                                        <Send className="size-3.5" />
+                                    )}
+                                    {isPublishing
+                                        ? t('admin.pageEditor.publishing')
+                                        : t('admin.pageEditor.publish')}
+                                </Button>
                             </>
                         ) : null}
 
                         <Button
                             size="sm"
-                            variant="outline"
+                            variant="ghost"
                             asChild
-                            className="h-9 rounded-full px-4 text-xs font-semibold"
+                            className="h-9 rounded-full px-3 text-xs font-semibold text-brand-secondary hover:text-brand-primary dark:text-brand-primary"
                         >
                             <a
                                 href={page.path}
@@ -1035,6 +1272,20 @@ export default function AdminPageEdit({
                         </Button>
                     </div>
                 </div>
+
+                {/* Unsaved Local Changes Contextual Notice for Preview & Publish */}
+                {draft && hasLocalUnsavedChanges ? (
+                    <div
+                        role="status"
+                        className="flex items-start gap-3 rounded-[20px] border border-brand-primary/30 bg-brand-primary/8 px-4 py-3 text-xs text-foreground"
+                        data-test="editor-unsaved-preview-notice"
+                    >
+                        <AlertCircle className="mt-0.5 size-4 shrink-0 text-brand-secondary dark:text-brand-primary" />
+                        <p className="leading-relaxed">
+                            {t('admin.pageEditor.previewUnsavedNotice')}
+                        </p>
+                    </div>
+                ) : null}
 
                 {/* Concurrency Conflict Banner */}
                 {conflictError ? (
@@ -1989,6 +2240,155 @@ export default function AdminPageEdit({
                             data-test="reload-latest-confirm"
                         >
                             {t('admin.pageEditor.reloadDialog.confirm')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Publish Draft Confirmation Dialog */}
+            <Dialog
+                open={publishDialogOpen}
+                onOpenChange={(open) => {
+                    if (!isPublishing) {
+                        setPublishDialogOpen(open);
+                    }
+                }}
+            >
+                <DialogContent data-test="publish-draft-dialog">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('admin.pageEditor.publishDialog.title', {
+                                page: localizedTitle,
+                            })}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t('admin.pageEditor.publishDialog.desc', {
+                                page: localizedTitle,
+                            })}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-2.5 text-xs">
+                        {hasLocalUnsavedChanges ? (
+                            <div
+                                role="alert"
+                                className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-amber-900 dark:text-amber-200"
+                                data-test="publish-unsaved-warning"
+                            >
+                                {t(
+                                    'admin.pageEditor.publishDialog.unsavedWarning',
+                                )}
+                            </div>
+                        ) : null}
+
+                        {!hasLocalUnsavedChanges &&
+                        page.is_published &&
+                        !page.has_unpublished_changes ? (
+                            <div className="rounded-xl border border-border/80 bg-muted/40 p-3 text-muted-foreground">
+                                {t(
+                                    'admin.pageEditor.publishDialog.alreadySyncedNote',
+                                )}
+                            </div>
+                        ) : null}
+
+                        <div className="rounded-xl border border-brand-primary/25 bg-accent/50 p-3 text-muted-foreground">
+                            {t(
+                                'admin.pageEditor.publishDialog.publicIsolationNote',
+                            )}
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isPublishing}
+                            onClick={() => setPublishDialogOpen(false)}
+                            data-test="publish-draft-cancel"
+                        >
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={
+                                hasLocalUnsavedChanges ||
+                                isPublishing ||
+                                isMutating
+                            }
+                            onClick={handleConfirmPublish}
+                            data-test="publish-draft-confirm"
+                        >
+                            {isPublishing ? (
+                                <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                                <Send className="size-3.5" />
+                            )}
+                            {isPublishing
+                                ? t('admin.pageEditor.publishing')
+                                : t('admin.pageEditor.publishDialog.confirm')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Discard Draft Confirmation Dialog */}
+            <Dialog
+                open={discardDialogOpen}
+                onOpenChange={(open) => {
+                    if (!isDiscarding) {
+                        setDiscardDialogOpen(open);
+                    }
+                }}
+            >
+                <DialogContent data-test="discard-draft-dialog">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('admin.pageEditor.discardDialog.title', {
+                                page: localizedTitle,
+                            })}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t('admin.pageEditor.discardDialog.desc', {
+                                page: localizedTitle,
+                            })}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    {hasLocalUnsavedChanges ? (
+                        <div
+                            role="alert"
+                            className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200"
+                            data-test="discard-unsaved-warning"
+                        >
+                            {t('admin.pageEditor.discardDialog.unsavedWarning')}
+                        </div>
+                    ) : null}
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isDiscarding}
+                            onClick={() => setDiscardDialogOpen(false)}
+                            data-test="discard-draft-cancel"
+                        >
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={isDiscarding || isMutating}
+                            onClick={handleConfirmDiscard}
+                            data-test="discard-draft-confirm"
+                        >
+                            {isDiscarding ? (
+                                <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                                <Undo2 className="size-3.5" />
+                            )}
+                            {isDiscarding
+                                ? t('admin.pageEditor.discardingDraft')
+                                : t('admin.pageEditor.discardDialog.confirm')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

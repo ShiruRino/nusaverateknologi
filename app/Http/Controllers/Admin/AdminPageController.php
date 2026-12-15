@@ -16,9 +16,25 @@ class AdminPageController extends Controller
 
     public function dashboard(): Response
     {
+        $managedPages = $this->snapshotService->managedPagesSummary();
+        $unpublishedPagesCount = count(
+            array_filter(
+                $managedPages,
+                static fn (array $page): bool => $page['has_unpublished_changes'],
+            ),
+        );
+        $publishedPagesCount = count(
+            array_filter(
+                $managedPages,
+                static fn (array $page): bool => $page['is_published'],
+            ),
+        );
+
         return Inertia::render('dashboard', [
             'adminUsersCount' => User::query()->count(),
             'fixedPages' => $this->snapshotService->fixedPagesMetadata(),
+            'unpublishedPagesCount' => $unpublishedPagesCount,
+            'publishedPagesCount' => $publishedPagesCount,
         ]);
     }
 
@@ -30,7 +46,7 @@ class AdminPageController extends Controller
     public function preview(): Response
     {
         return Inertia::render('admin/preview', [
-            'fixedPages' => $this->snapshotService->fixedPagesMetadata(),
+            'pages' => $this->snapshotService->managedPagesSummary(),
         ]);
     }
 

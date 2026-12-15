@@ -7,13 +7,15 @@ import { PublicLoader } from '@/components/public/public-loader';
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
 import { isSafeUrl } from '@/lib/public-html';
 import { prefersReducedMotion } from '@/lib/public-motion';
+import { PublicPreviewContext } from '@/lib/public-preview-context';
 import { about, contact, home } from '@/routes';
-import type { SiteSettingsData } from '@/types/cms';
+import type { PreviewMeta, SiteSettingsData } from '@/types/cms';
 
 interface PublicLayoutProps {
     siteSettings: SiteSettingsData;
     pageSubtitle: string;
     isPreview?: boolean;
+    previewMeta?: PreviewMeta | null;
     children: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export default function PublicLayout({
     siteSettings,
     pageSubtitle,
     isPreview = false,
+    previewMeta = null,
     children,
 }: PublicLayoutProps) {
     const { url } = usePage();
@@ -318,17 +321,47 @@ export default function PublicLayout({
         (item) => item.is_active && isSafeUrl(item.url),
     );
 
+    const homeHref =
+        isPreview && previewMeta ? previewMeta.previewRoutes.home : home();
+    const aboutHref =
+        isPreview && previewMeta ? previewMeta.previewRoutes.about : about();
+    const contactHref =
+        isPreview && previewMeta
+            ? previewMeta.previewRoutes.contact
+            : contact();
+
+    const homePath =
+        isPreview && previewMeta ? previewMeta.previewRoutes.home : home.url();
+    const aboutPath =
+        isPreview && previewMeta
+            ? previewMeta.previewRoutes.about
+            : about.url();
+    const contactPath =
+        isPreview && previewMeta
+            ? previewMeta.previewRoutes.contact
+            : contact.url();
+
     const navItems = [
-        { label: 'Beranda', route: home(), active: pathname === home.url() },
         {
-            label: 'Tentang Kami',
-            route: about(),
-            active: pathname === about.url(),
+            key: 'home' as const,
+            label: 'Beranda',
+            route: homeHref,
+            path: homePath,
+            active: pathname === homePath,
         },
         {
+            key: 'about' as const,
+            label: 'Tentang Kami',
+            route: aboutHref,
+            path: aboutPath,
+            active: pathname === aboutPath,
+        },
+        {
+            key: 'contact' as const,
             label: 'Kontak',
-            route: contact(),
-            active: pathname === contact.url(),
+            route: contactHref,
+            path: contactPath,
+            active: pathname === contactPath,
         },
     ];
 
@@ -347,8 +380,15 @@ export default function PublicLayout({
               : 'nav-overlay';
 
     return (
-        <>
+        <PublicPreviewContext.Provider value={{ isPreview, previewMeta }}>
             <Head>
+                {isPreview ? (
+                    <meta
+                        head-key="meta-robots"
+                        name="robots"
+                        content="noindex, nofollow"
+                    />
+                ) : null}
                 <link
                     head-key="nv-font-preconnect"
                     rel="preconnect"
@@ -372,7 +412,7 @@ export default function PublicLayout({
 
                 <header className="main-header">
                     <Link
-                        href={home()}
+                        href={homeHref}
                         className="logo-holder gd-logo-holder"
                         aria-label={branding.site_name}
                     >
@@ -406,7 +446,7 @@ export default function PublicLayout({
                     </button>
 
                     <div className="header-contacts">
-                        <Link href={contact()} className="contacts-btn">
+                        <Link href={contactHref} className="contacts-btn">
                             {branding.header_cta_label}
                         </Link>
                         {isSafeUrl(mailtoHref) && (
@@ -469,9 +509,55 @@ export default function PublicLayout({
                         className="nv-preview-banner"
                         role="status"
                         aria-live="polite"
+                        data-test="private-preview-banner"
                     >
-                        <span>Draft Preview Mode — Not Published</span>
-                        <span>Nusavera CMS</span>
+                        <div className="nv-preview-banner__info">
+                            <span className="nv-preview-banner__badge">
+                                Private Draft Preview
+                            </span>
+                            <span className="nv-preview-banner__page">
+                                {previewMeta
+                                    ? `${previewMeta.pageTitle} (${previewMeta.pageKey})`
+                                    : pageSubtitle}
+                            </span>
+                            <span className="nv-preview-banner__note">
+                                Saved draft only · Not published
+                            </span>
+                        </div>
+
+                        <div className="nv-preview-banner__actions">
+                            {previewMeta ? (
+                                <nav
+                                    className="nv-preview-banner__switcher"
+                                    aria-label="Preview pages"
+                                >
+                                    {navItems.map((item) => (
+                                        <Link
+                                            key={item.key}
+                                            href={item.route}
+                                            className={
+                                                item.active
+                                                    ? 'nv-preview-banner__tab is-active'
+                                                    : 'nv-preview-banner__tab'
+                                            }
+                                            data-test={`preview-switch-${item.key}`}
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    ))}
+                                </nav>
+                            ) : null}
+
+                            {previewMeta?.editUrl ? (
+                                <a
+                                    href={previewMeta.editUrl}
+                                    className="nv-preview-banner__back"
+                                    data-test="preview-back-to-editor"
+                                >
+                                    Back to Page Editor
+                                </a>
+                            ) : null}
+                        </div>
                     </div>
                 )}
 
@@ -495,7 +581,7 @@ export default function PublicLayout({
                                 <div className="sliding-menu">
                                     <ul>
                                         {navItems.map((item, index) => (
-                                            <li key={item.route.url}>
+                                            <li key={item.path}>
                                                 <Link
                                                     ref={
                                                         index === 0
@@ -547,6 +633,6 @@ export default function PublicLayout({
                     <div className="element-item" ref={cursorItemRef} />
                 </div>
             </div>
-        </>
+        </PublicPreviewContext.Provider>
     );
 }

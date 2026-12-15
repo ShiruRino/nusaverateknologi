@@ -11,9 +11,15 @@ export default function PublicHome({
     siteSettings,
     page,
     isPreview = false,
+    previewMeta = null,
 }: PublicPageProps) {
-    const resolvedSiteSettings = siteSettings ?? SITE_SETTINGS_FIXTURE;
-    const resolvedPage = page ?? HOME_PAGE_FIXTURE;
+    const resolvedSiteSettings =
+        siteSettings ?? (isPreview ? null : SITE_SETTINGS_FIXTURE);
+    const resolvedPage = page ?? (isPreview ? null : HOME_PAGE_FIXTURE);
+
+    if (!resolvedSiteSettings || !resolvedPage) {
+        return null;
+    }
 
     const heroSections = resolvedPage.sections.filter(
         (section) => section.type === 'hero_carousel',
@@ -27,6 +33,7 @@ export default function PublicHome({
             siteSettings={resolvedSiteSettings}
             pageSubtitle={resolvedPage.page_subtitle}
             isPreview={isPreview}
+            previewMeta={previewMeta}
         >
             <Head title={resolvedPage.seo.title}>
                 <meta

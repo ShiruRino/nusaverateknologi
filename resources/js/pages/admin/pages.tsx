@@ -5,6 +5,7 @@ import {
     CheckCircle2,
     Clock,
     ExternalLink,
+    Eye,
     FileEdit,
     Globe,
     Layers,
@@ -17,7 +18,11 @@ import { Button } from '@/components/ui/button';
 import { getFixedPageTranslationKeys, useAdminI18n } from '@/lib/admin-i18n';
 import { formatEditorDateTime } from '@/lib/page-editor-utils';
 import { dashboard } from '@/routes';
-import { edit as pageEdit, index as pagesIndex } from '@/routes/admin/pages';
+import {
+    edit as pageEdit,
+    index as pagesIndex,
+    preview as pagePreview,
+} from '@/routes/admin/pages';
 import type { ManagedPageSummary } from '@/types';
 
 interface AdminPagesProps {
@@ -245,6 +250,18 @@ export default function AdminPages({ pages }: AdminPagesProps) {
                                                         t(
                                                             'admin.pages.meta.notPublishedYet',
                                                         )}
+                                                    {page.published_updated_by ? (
+                                                        <span className="ml-1 font-normal text-muted-foreground">
+                                                            (
+                                                            {t(
+                                                                'admin.pages.meta.updatedBy',
+                                                                {
+                                                                    name: page.published_updated_by,
+                                                                },
+                                                            )}
+                                                            )
+                                                        </span>
+                                                    ) : null}
                                                 </dd>
                                             </div>
                                         </dl>
@@ -253,25 +270,53 @@ export default function AdminPages({ pages }: AdminPagesProps) {
 
                                 {/* Actions Footer */}
                                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/75 bg-muted/15 px-5 py-3.5">
-                                    <Button
-                                        size="sm"
-                                        asChild
-                                        className="h-9 rounded-full px-4 text-xs font-semibold"
-                                        data-test={`edit-page-${page.key}`}
-                                    >
-                                        <Link
-                                            href={pageEdit.url(page.key)}
-                                            prefetch
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Button
+                                            size="sm"
+                                            asChild
+                                            className="h-9 rounded-full px-4 text-xs font-semibold"
+                                            data-test={`edit-page-${page.key}`}
                                         >
-                                            <FileEdit className="size-3.5" />
-                                            {page.has_document && page.has_draft
-                                                ? t('admin.pages.action.edit')
-                                                : t(
-                                                      'admin.pages.action.inspect',
-                                                  )}
-                                            <ArrowRight className="size-3.5" />
-                                        </Link>
-                                    </Button>
+                                            <Link
+                                                href={pageEdit.url(page.key)}
+                                                prefetch
+                                            >
+                                                <FileEdit className="size-3.5" />
+                                                {page.has_document &&
+                                                page.has_draft
+                                                    ? t(
+                                                          'admin.pages.action.edit',
+                                                      )
+                                                    : t(
+                                                          'admin.pages.action.inspect',
+                                                      )}
+                                                <ArrowRight className="size-3.5" />
+                                            </Link>
+                                        </Button>
+
+                                        {page.has_document && page.has_draft ? (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                asChild
+                                                className="h-9 rounded-full px-3.5 text-xs font-semibold"
+                                                data-test={`preview-page-${page.key}`}
+                                            >
+                                                <a
+                                                    href={pagePreview.url(
+                                                        page.key,
+                                                    )}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    <Eye className="size-3.5" />
+                                                    {t(
+                                                        'admin.pages.action.preview',
+                                                    )}
+                                                </a>
+                                            </Button>
+                                        ) : null}
+                                    </div>
 
                                     <Button
                                         size="sm"

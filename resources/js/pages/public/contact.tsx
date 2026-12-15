@@ -11,9 +11,15 @@ export default function PublicContact({
     siteSettings,
     page,
     isPreview = false,
+    previewMeta = null,
 }: PublicPageProps) {
-    const resolvedSiteSettings = siteSettings ?? SITE_SETTINGS_FIXTURE;
-    const resolvedPage = page ?? CONTACT_PAGE_FIXTURE;
+    const resolvedSiteSettings =
+        siteSettings ?? (isPreview ? null : SITE_SETTINGS_FIXTURE);
+    const resolvedPage = page ?? (isPreview ? null : CONTACT_PAGE_FIXTURE);
+
+    if (!resolvedSiteSettings || !resolvedPage) {
+        return null;
+    }
 
     const contactSections = resolvedPage.sections.filter(
         (section) => section.type === 'contact',
@@ -27,6 +33,7 @@ export default function PublicContact({
             siteSettings={resolvedSiteSettings}
             pageSubtitle={resolvedPage.page_subtitle}
             isPreview={isPreview}
+            previewMeta={previewMeta}
         >
             <Head title={resolvedPage.seo.title}>
                 <meta
