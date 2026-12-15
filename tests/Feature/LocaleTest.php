@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\HandleLocale;
 use App\Models\User;
+use Database\Seeders\CmsContentSeeder;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Ssr\Gateway;
 use Inertia\Ssr\Response as SsrResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -63,23 +65,21 @@ test(
 test(
     'public website pages remain unaffected by admin locale preference',
     function (string $routeName, string $expectedSsrTitle) {
+        Storage::fake(CmsContentSeeder::MEDIA_DISK);
+        $this->seed(CmsContentSeeder::class);
+
         $response = $this->withSession([HandleLocale::SESSION_KEY => 'id'])
             ->withUnencryptedCookie(HandleLocale::COOKIE_NAME, 'id')
             ->get(route($routeName));
 
         $response->assertOk()->assertSee('<html lang="en"', false);
 
-        ['title' => $title, 'isSsr' => $isSsr] = extractHtmlTitle(
+        ['title' => $title] = extractHtmlTitle(
             (string) $response->getContent(),
         );
 
-        if ($isSsr) {
-            expect($title)->toBe($expectedSsrTitle);
-        } else {
-            expect($title)->toBe('Nusavera - Secure Digital Product Studio');
-        }
-
         expect($title)
+            ->toBe($expectedSsrTitle)
             ->not->toContain('Nusavera CMS')
             ->not->toContain('Laravel');
     },

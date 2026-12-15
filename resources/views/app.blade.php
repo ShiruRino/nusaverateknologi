@@ -2,6 +2,15 @@
 @php
     $isPublicPage = str_starts_with($page['component'] ?? '', 'public/');
     $isPreviewPage = (bool) ($page['props']['isPreview'] ?? false);
+    $publicSeo = is_array($page['props']['page']['seo'] ?? null)
+        ? $page['props']['page']['seo']
+        : [];
+    $publicTitle = is_string($publicSeo['title'] ?? null) && $publicSeo['title'] !== ''
+        ? $publicSeo['title']
+        : 'Nusavera - Secure Digital Product Studio';
+    $publicDescription = is_string($publicSeo['description'] ?? null)
+        ? $publicSeo['description']
+        : '';
 @endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ! $isPublicPage && ($appearance ?? 'light') == 'dark'])>
     <head>
@@ -56,7 +65,10 @@
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ $isPublicPage ? 'Nusavera - Secure Digital Product Studio' : 'Nusavera CMS' }}</title>
+            <title>{{ $isPublicPage ? $publicTitle : 'Nusavera CMS' }}</title>
+            @if ($isPublicPage && ! $isPreviewPage && $publicDescription !== '')
+                <meta name="description" content="{{ $publicDescription }}">
+            @endif
         </x-inertia::head>
     </head>
     <body @class(['font-sans antialiased', 'nv-public-body' => $isPublicPage])>

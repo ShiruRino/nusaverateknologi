@@ -2,13 +2,16 @@
 
 namespace App\Services;
 
+use App\Exceptions\PublishedContentUnavailableException;
 use App\Models\ContentDocument;
 use App\Models\ContentSnapshot;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class PageContentSnapshotService
 {
@@ -625,17 +628,9 @@ class PageContentSnapshotService
         $publishedSettings = $settingsDocument?->publishedSnapshot;
         abort_if($publishedSettings === null, 404);
 
-        $mediaIds = array_values(
-            array_unique(
-                array_merge(
-                    $this->extractMediaIds($canonicalDraft),
-                    $this->extractMediaIds($publishedSettings->content),
-                ),
-            ),
-        );
-
-        $mediaUrlsById = $this->publicContentResolver->resolveMediaUrlMap(
-            $mediaIds,
+        $mediaUrlsById = $this->resolveCombinedMediaUrls(
+            $canonicalDraft,
+            $publishedSettings->content,
         );
 
         return [
@@ -650,6 +645,133 @@ class PageContentSnapshotService
             'draft' => $draft,
             'metadata' => $metadata,
         ];
+    }
+
+    /**
+     * Build read-only public props combining the validated published page snapshot
+     * with the published site_settings snapshot. Never reads draft content or fixtures.
+     *
+     * @return array{
+     *     page: array<string, mixed>,
+     *     siteSettings: array<string, mixed>
+     * }
+     *
+     * @throws PublishedContentUnavailableException
+     */
+    public function buildPublishedPublicData(string $pageKey): array
+    {
+        abort_unless($this->isManageablePageKey($pageKey), 404);
+
+        $pageDocument = ContentDocument::query()
+            ->where('key', $pageKey)
+            ->where('type', ContentDocument::TYPE_PAGE)
+            ->with(['publishedSnapshot'])
+            ->first();
+
+        $publishedPage = $pageDocument?->publishedSnapshot;
+        if (! $publishedPage instanceof ContentSnapshot) {
+            Log::warning('Public CMS page published snapshot is unavailable.', [
+                'page_key' => $pageKey,
+            ]);
+
+            throw new PublishedContentUnavailableException;
+        }
+
+        try {
+            $canonicalPublished = $this->validator->validateAndSanitize(
+                $pageKey,
+                $publishedPage->content,
+            );
+        } catch (Throwable) {
+            Log::error('Public CMS page published snapshot failed schema validation.', [
+                'page_key' => $pageKey,
+            ]);
+
+            throw new PublishedContentUnavailableException;
+        }
+
+        $settingsDocument = ContentDocument::query()
+            ->where('key', ContentDocument::KEY_SITE_SETTINGS)
+            ->where('type', ContentDocument::TYPE_GLOBAL_SETTINGS)
+            ->with(['publishedSnapshot'])
+            ->first();
+
+        $publishedSettings = $settingsDocument?->publishedSnapshot;
+        if (
+            ! $publishedSettings instanceof ContentSnapshot ||
+            ! $this->hasValidSiteSettingsEnvelope($publishedSettings->content)
+        ) {
+            Log::error('Public CMS site_settings published snapshot is missing or invalid.', [
+                'page_key' => $pageKey,
+            ]);
+
+            throw new PublishedContentUnavailableException;
+        }
+
+        $settingsContent = $publishedSettings->content;
+        $mediaUrlsById = $this->resolveCombinedMediaUrls(
+            $canonicalPublished,
+            $settingsContent,
+        );
+
+        return [
+            'page' => $this->publicContentResolver->resolvePageContent(
+                $canonicalPublished,
+                $mediaUrlsById,
+            ),
+            'siteSettings' => $this->publicContentResolver->resolveSiteSettings(
+                $settingsContent,
+                $mediaUrlsById,
+            ),
+        ];
+    }
+
+    /**
+     * Resolve all referenced media URLs from a page snapshot and global settings snapshot
+     * using a single batched query.
+     *
+     * @param  array<string, mixed>  $pageContent
+     * @param  array<string, mixed>  $settingsContent
+     * @return array<int, string>
+     */
+    private function resolveCombinedMediaUrls(
+        array $pageContent,
+        array $settingsContent,
+    ): array {
+        $mediaIds = array_values(
+            array_unique(
+                array_merge(
+                    $this->extractMediaIds($pageContent),
+                    $this->extractMediaIds($settingsContent),
+                ),
+            ),
+        );
+
+        return $this->publicContentResolver->resolveMediaUrlMap($mediaIds);
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function hasValidSiteSettingsEnvelope(array $content): bool
+    {
+        if (($content['schema_version'] ?? null) !== 1) {
+            return false;
+        }
+
+        $branding = $content['branding'] ?? null;
+        $contact = $content['contact'] ?? null;
+        $map = $content['map'] ?? null;
+        $socialLinks = $content['social_links'] ?? null;
+
+        return is_array($branding) &&
+            is_string($branding['site_name'] ?? null) &&
+            is_array($contact) &&
+            is_string($contact['email'] ?? null) &&
+            is_array($map) &&
+            is_numeric($map['latitude'] ?? null) &&
+            is_numeric($map['longitude'] ?? null) &&
+            is_array($socialLinks);
     }
 
     /**

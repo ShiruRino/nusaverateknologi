@@ -414,8 +414,8 @@ export interface PreviewMeta {
 }
 
 export interface PublicPageProps {
-    siteSettings?: SiteSettingsData;
-    page?: PageDocumentData;
+    siteSettings: SiteSettingsData;
+    page: PageDocumentData;
     isPreview?: boolean;
     previewMeta?: PreviewMeta | null;
 }

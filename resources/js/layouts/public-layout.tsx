@@ -416,10 +416,26 @@ export default function PublicLayout({
                         className="logo-holder gd-logo-holder"
                         aria-label={branding.site_name}
                     >
-                        <img
-                            src={branding.logo_url}
-                            alt={branding.logo_alt || branding.site_name}
-                        />
+                        {isSafeUrl(branding.logo_url) ? (
+                            <img
+                                src={branding.logo_url}
+                                alt={branding.logo_alt || branding.site_name}
+                            />
+                        ) : (
+                            <span
+                                style={{
+                                    color: '#ffffff',
+                                    fontFamily: "'Oswald', sans-serif",
+                                    fontSize: '15px',
+                                    fontWeight: 700,
+                                    letterSpacing: '0.14em',
+                                    textTransform: 'uppercase',
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                {branding.site_name}
+                            </span>
+                        )}
                     </Link>
 
                     <button

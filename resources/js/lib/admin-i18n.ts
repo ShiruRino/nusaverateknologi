@@ -122,7 +122,7 @@ const id = {
     'dashboard.overview.title': 'Ringkasan Website',
     'dashboard.overview.badge': '3 Halaman Tetap',
     'dashboard.overview.description':
-        'Rute publik saat ini masih disajikan dari fixture pengembangan statis hingga NSV-04.',
+        'Ketiga rute publik kini disajikan langsung dari snapshot terbit pada database CMS.',
     'dashboard.overview.goToPages': 'Buka modul Halaman',
     'dashboard.overview.essentialSection': 'Section utama:',
     'dashboard.overview.viewPublicPage': 'Lihat halaman publik :page',
@@ -336,7 +336,7 @@ const id = {
     'admin.pageEditor.publishDialog.unsavedWarning':
         'Anda masih memiliki perubahan lokal yang belum disimpan. Simpan Draf terlebih dahulu sebelum memublikasikan agar perubahan lokal ikut diterbitkan.',
     'admin.pageEditor.publishDialog.publicIsolationNote':
-        'Catatan NSV-04D1: Operasi ini memperbarui snapshot terbit di database dan membuka akses publik aset media terkait, sedangkan halaman website publik tetap menggunakan fixture pengembangan hingga integrasi database publik pada NSV-04D2.',
+        'Catatan publikasi: Operasi ini memperbarui snapshot terbit di database dan membuka akses publik aset media terkait sehingga langsung tayang pada rute website publik.',
     'admin.pageEditor.publishDialog.alreadySyncedNote':
         'Draf tersimpan saat ini sudah sama dengan snapshot terbit terakhir. Menjalankan publikasi ulang tidak akan memalsukan perubahan konten atau memperbarui timestamp jika tidak ada perubahan.',
     'admin.pageEditor.publishDialog.confirm': 'Ya, Publikasikan Draf',
@@ -594,12 +594,12 @@ const id = {
     'admin.preview.title': 'Pratinjau Website',
     'admin.preview.description':
         'Pratinjau privat terautentikasi untuk memeriksa konten draf tersimpan sebelum dipublikasikan ke website publik.',
-    'admin.preview.badge': 'Pratinjau Privat Aktif · NSV-04D1',
+    'admin.preview.badge': 'Pratinjau Privat Aktif',
     'admin.preview.noticeTitle': 'Pratinjau Privat Draf Halaman Aktif',
     'admin.preview.noticePrefix':
         'Pratinjau privat merender snapshot draf tersimpan dari ',
     'admin.preview.noticeSuffix':
-        ' dipadukan dengan Pengaturan Global terbit di balik autentikasi admin (Cache-Control: no-store & noindex). Website publik tetap menggunakan fixture hingga NSV-04D2.',
+        ' dipadukan dengan Pengaturan Global terbit di balik autentikasi admin (Cache-Control: no-store & noindex). Website publik hanya merender snapshot terbit.',
     'admin.preview.cardTitle': 'Pratinjau Draf :page',
     'admin.preview.pendingNsv04': 'Menunggu NSV-04',
     'admin.preview.pendingNsv05': 'Menunggu NSV-05',
@@ -1015,7 +1015,7 @@ const en: Record<AdminTranslationKey, string> = {
     'dashboard.overview.title': 'Website Overview',
     'dashboard.overview.badge': '3 Fixed Pages',
     'dashboard.overview.description':
-        'Public routes currently served from static development fixtures until NSV-04.',
+        'All three public routes are served directly from published CMS database snapshots.',
     'dashboard.overview.goToPages': 'Go to Pages module',
     'dashboard.overview.essentialSection': 'Essential section:',
     'dashboard.overview.viewPublicPage': 'View public :page page',
@@ -1229,7 +1229,7 @@ const en: Record<AdminTranslationKey, string> = {
     'admin.pageEditor.publishDialog.unsavedWarning':
         'You still have unsaved local edits. Save Draft first before publishing so your latest changes are included.',
     'admin.pageEditor.publishDialog.publicIsolationNote':
-        'NSV-04D1 note: This updates the published snapshot in the database and unlocks public serving for referenced media, while public pages continue rendering development fixtures until NSV-04D2.',
+        'Publish note: This updates the published snapshot in the database and unlocks public serving for referenced media so the changes go live immediately on the public website.',
     'admin.pageEditor.publishDialog.alreadySyncedNote':
         'The saved draft already matches the latest published snapshot. Re-publishing will remain a safe no-op without modifying timestamps unnecessarily.',
     'admin.pageEditor.publishDialog.confirm': 'Yes, Publish Draft',
@@ -1486,12 +1486,12 @@ const en: Record<AdminTranslationKey, string> = {
     'admin.preview.title': 'Preview Website',
     'admin.preview.description':
         'Authenticated private preview for inspecting saved draft content before publishing to the live public website.',
-    'admin.preview.badge': 'Private Preview Active · NSV-04D1',
+    'admin.preview.badge': 'Private Preview Active',
     'admin.preview.noticeTitle': 'Private Page Draft Preview Is Active',
     'admin.preview.noticePrefix':
         'Private preview renders each saved draft snapshot from ',
     'admin.preview.noticeSuffix':
-        ' paired with published Global Settings behind admin authentication (Cache-Control: no-store & noindex). Live public routes still serve fixtures until NSV-04D2.',
+        ' paired with published Global Settings behind admin authentication (Cache-Control: no-store & noindex). The public website only renders published snapshots.',
     'admin.preview.cardTitle': ':page Draft Preview',
     'admin.preview.pendingNsv04': 'Pending NSV-04',
     'admin.preview.pendingNsv05': 'Pending NSV-05',

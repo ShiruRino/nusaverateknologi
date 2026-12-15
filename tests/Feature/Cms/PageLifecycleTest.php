@@ -494,16 +494,16 @@ test(
         $this->get(route('media.show', $newPublishedMedia))->assertOk();
         $this->get(route('media.show', $inactiveItemMedia))->assertOk();
 
-        // Public website pages MUST still render development fixtures in NSV-04D1 (not DB published titles)
+        // Public website pages immediately render the newly published DB snapshots in NSV-04D2
         $this->get(route('home'))
             ->assertOk()
-            ->assertDontSee('PUBLISHED_DB_TITLE_home');
+            ->assertSee('PUBLISHED_DB_TITLE_home');
         $this->get(route('about'))
             ->assertOk()
-            ->assertDontSee('PUBLISHED_DB_TITLE_about');
+            ->assertSee('PUBLISHED_DB_TITLE_about');
         $this->get(route('contact'))
             ->assertOk()
-            ->assertDontSee('PUBLISHED_DB_TITLE_contact');
+            ->assertSee('PUBLISHED_DB_TITLE_contact');
     },
 );
 

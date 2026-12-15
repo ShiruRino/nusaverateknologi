@@ -7,10 +7,6 @@ import {
     SectionRenderer,
 } from '@/components/public/section-renderer';
 import { padTwo } from '@/components/public/sections/section-chrome';
-import {
-    ABOUT_PAGE_FIXTURE,
-    SITE_SETTINGS_FIXTURE,
-} from '@/data/public-fixtures';
 import PublicLayout from '@/layouts/public-layout';
 import { smoothScrollTo } from '@/lib/public-motion';
 import type { PublicPageProps } from '@/types/cms';
@@ -21,15 +17,11 @@ export default function PublicAbout({
     isPreview = false,
     previewMeta = null,
 }: PublicPageProps) {
-    const resolvedSiteSettings =
-        siteSettings ?? (isPreview ? null : SITE_SETTINGS_FIXTURE);
-    const resolvedPage = page ?? (isPreview ? null : ABOUT_PAGE_FIXTURE);
-
-    const heroSections = (resolvedPage?.sections ?? []).filter(
+    const heroSections = (page?.sections ?? []).filter(
         (section) =>
             section.type === 'about_hero' || section.type === 'hero_carousel',
     );
-    const contentSections = (resolvedPage?.sections ?? []).filter(
+    const contentSections = (page?.sections ?? []).filter(
         (section) =>
             section.type !== 'about_hero' &&
             section.type !== 'hero_carousel' &&
@@ -140,22 +132,22 @@ export default function PublicAbout({
         smoothScrollTo(0, 1600);
     };
 
-    if (!resolvedSiteSettings || !resolvedPage) {
+    if (!siteSettings || !page) {
         return null;
     }
 
     return (
         <PublicLayout
-            siteSettings={resolvedSiteSettings}
-            pageSubtitle={resolvedPage.page_subtitle}
+            siteSettings={siteSettings}
+            pageSubtitle={page.page_subtitle}
             isPreview={isPreview}
             previewMeta={previewMeta}
         >
-            <Head title={resolvedPage.seo.title}>
+            <Head title={page.seo.title}>
                 <meta
                     head-key="meta-description"
                     name="description"
-                    content={resolvedPage.seo.description}
+                    content={page.seo.description}
                 />
             </Head>
 
@@ -254,7 +246,7 @@ export default function PublicAbout({
 
                 <SectionRenderer
                     sections={heroSections}
-                    siteSettings={resolvedSiteSettings}
+                    siteSettings={siteSettings}
                     aboutCurrentSection={activeSectionNumber}
                     aboutTotalSections={totalContentSections}
                 />
@@ -263,7 +255,7 @@ export default function PublicAbout({
                     <div className="column-wrap-container fl-wrap">
                         <SectionRenderer
                             sections={contentSections}
-                            siteSettings={resolvedSiteSettings}
+                            siteSettings={siteSettings}
                             domIdMode="sequential"
                             showSeparators
                         />

@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\PublishedContentUnavailableException;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HandleLocale;
@@ -32,6 +33,30 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(
+            function (
+                PublishedContentUnavailableException $exception,
+                Request $request,
+            ) {
+                if ($request->expectsJson()) {
+                    return response()->json(
+                        [
+                            'message' => 'Site content is temporarily unavailable.',
+                        ],
+                        503,
+                        ['Cache-Control' => 'private, no-store'],
+                    );
+                }
+
+                return response()->view(
+                    'errors.503',
+                    [],
+                    503,
+                    ['Cache-Control' => 'private, no-store'],
+                );
+            },
+        );
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') ||
                 $request->expectsJson(),

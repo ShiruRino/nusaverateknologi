@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\Media;
 use App\Support\SafeUrl;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 /**
  * Resolves persisted CMS snapshot payloads (page envelopes and global site_settings)
@@ -228,7 +231,8 @@ class PublicContentResolver
     }
 
     /**
-     * Resolve safe relative /media/{id} URLs for valid media records without exposing disk/path.
+     * Resolve safe relative /media/{id} URLs for valid media records with existing physical
+     * files, without exposing private storage disks or filesystem paths.
      *
      * @param  list<int>  $mediaIds
      * @return array<int, string>
@@ -242,16 +246,47 @@ class PublicContentResolver
         $uniqueIds = array_values(array_unique($mediaIds));
         $records = Media::query()
             ->whereIn('id', $uniqueIds)
-            ->get(['id', 'disk', 'path', 'mime_type']);
+            ->get(['id', 'disk', 'path', 'mime_type'])
+            ->keyBy('id');
 
         $urls = [];
 
-        foreach ($records as $media) {
+        foreach ($uniqueIds as $id) {
+            $media = $records->get($id);
+
+            if (! $media instanceof Media) {
+                Log::warning('Referenced CMS media record could not be found.', [
+                    'media_id' => $id,
+                ]);
+
+                continue;
+            }
+
             if (
                 ! in_array($media->disk, Media::ALLOWED_DISKS, true) ||
                 ! in_array($media->mime_type, Media::ALLOWED_MIME_TYPES, true) ||
                 ! MediaService::isSafeRelativePath($media->path)
             ) {
+                Log::warning('Referenced CMS media record has invalid metadata.', [
+                    'media_id' => $media->id,
+                ]);
+
+                continue;
+            }
+
+            $fileExists = false;
+
+            try {
+                $fileExists = Storage::disk($media->disk)->exists($media->path);
+            } catch (Throwable) {
+                $fileExists = false;
+            }
+
+            if (! $fileExists) {
+                Log::warning('Referenced CMS media file is missing or unreadable on storage.', [
+                    'media_id' => $media->id,
+                ]);
+
                 continue;
             }
 
