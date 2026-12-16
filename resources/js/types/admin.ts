@@ -153,3 +153,52 @@ export interface PaginatedMediaResponse {
     prev_page_url: string | null;
     next_page_url: string | null;
 }
+
+export type ContactInquiryStatus = 'new' | 'read' | 'contacted' | 'archived';
+
+export type ContactInquiryStatusFilter = 'all' | ContactInquiryStatus;
+
+export interface ContactInquiryItem {
+    id: number;
+    name: string;
+    email: string;
+    message: string;
+    message_excerpt: string;
+    status: ContactInquiryStatus;
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface RecentInquiryItem {
+    id: number;
+    name: string;
+    email: string;
+    message_excerpt: string;
+    status: ContactInquiryStatus;
+    created_at: string | null;
+}
+
+export interface ContactInquiryFilters {
+    search: string;
+    status: ContactInquiryStatusFilter;
+}
+
+export interface ContactInquiryStats {
+    total: number;
+    new: number;
+    read: number;
+    contacted: number;
+    archived: number;
+}
+
+export interface PaginatedContactInquiriesResponse {
+    data: ContactInquiryItem[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+}

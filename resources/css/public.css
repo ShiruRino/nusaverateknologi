@@ -3675,6 +3675,35 @@ body.nv-public-body {
     color: #fecaca;
 }
 
+.nv-public .nv-form-feedback.is-success {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: rgba(16, 185, 129, 0.14);
+    color: #d1fae5;
+}
+
+.nv-public .nv-field-error {
+    float: left;
+    width: 100%;
+    margin: -6px 0 12px;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #fca5a5;
+}
+
+.nv-public .nv-honeypot-field {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+}
+
 .nv-public .nv-contact-split .content-inner {
     width: 100%;
     max-width: 960px;

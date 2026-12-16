@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreContactInquiryRequest;
+use App\Models\ContactInquiry;
 use App\Models\ContentDocument;
 use App\Services\PageContentSnapshotService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,6 +38,20 @@ class PublicPageController extends Controller
             ContentDocument::KEY_CONTACT,
             'public/contact',
         );
+    }
+
+    public function storeContact(StoreContactInquiryRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        ContactInquiry::query()->create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'message' => $validated['message'],
+            'status' => ContactInquiry::STATUS_NEW,
+        ]);
+
+        return back(303);
     }
 
     private function renderPublicPage(

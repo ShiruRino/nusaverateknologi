@@ -17,19 +17,26 @@ import { AdminStatCard } from '@/components/admin/admin-stat-card';
 import { AdminStatusBadge } from '@/components/admin/admin-status-badge';
 import { getFixedPageTranslationKeys, useAdminI18n } from '@/lib/admin-i18n';
 import { dashboard, home } from '@/routes';
-import { index as inquiriesIndex } from '@/routes/admin/inquiries';
+import {
+    index as inquiriesIndex,
+    show as inquiryShow,
+} from '@/routes/admin/inquiries';
 import { index as mediaIndex } from '@/routes/admin/media';
 import { index as pagesIndex } from '@/routes/admin/pages';
 import { index as previewIndex } from '@/routes/admin/preview';
 import { index as settingsIndex } from '@/routes/admin/settings';
 import { index as usersIndex } from '@/routes/admin/users';
-import type { FixedPageSummary } from '@/types';
+import { formatEditorDateTime } from '@/lib/page-editor-utils';
+import type { FixedPageSummary, RecentInquiryItem } from '@/types';
 
 interface DashboardProps {
     adminUsersCount: number;
     fixedPages: FixedPageSummary[];
     unpublishedPagesCount: number;
     publishedPagesCount: number;
+    newInquiriesCount: number;
+    totalInquiriesCount: number;
+    recentInquiries: RecentInquiryItem[];
 }
 
 export default function Dashboard({
@@ -37,6 +44,9 @@ export default function Dashboard({
     fixedPages,
     unpublishedPagesCount,
     publishedPagesCount,
+    newInquiriesCount,
+    totalInquiriesCount,
+    recentInquiries,
 }: DashboardProps) {
     const { auth } = usePage().props;
     const { dateLocale, t } = useAdminI18n();
@@ -154,10 +164,18 @@ export default function Dashboard({
 
                         <AdminStatCard
                             label={t('dashboard.stat.inquiries.label')}
-                            value="—"
-                            badgeLabel={t('common.notConnected')}
-                            badgeTone="pending"
-                            caption={t('dashboard.stat.inquiries.caption')}
+                            value={newInquiriesCount}
+                            badgeLabel={
+                                newInquiriesCount > 0
+                                    ? t('dashboard.stat.inquiries.badgeUnread')
+                                    : t('dashboard.stat.inquiries.badgeClear')
+                            }
+                            badgeTone={
+                                newInquiriesCount > 0 ? 'pending' : 'ready'
+                            }
+                            caption={t('dashboard.stat.inquiries.caption', {
+                                total: totalInquiriesCount,
+                            })}
                             href={inquiriesIndex()}
                             hrefLabel={t('dashboard.stat.inquiries.hrefLabel')}
                         />
@@ -274,8 +292,20 @@ export default function Dashboard({
                                     <h2 className="text-base font-semibold text-foreground">
                                         {t('dashboard.inquiries.title')}
                                     </h2>
-                                    <AdminStatusBadge tone="pending">
-                                        {t('dashboard.inquiries.badge')}
+                                    <AdminStatusBadge
+                                        tone={
+                                            newInquiriesCount > 0
+                                                ? 'pending'
+                                                : 'ready'
+                                        }
+                                    >
+                                        {newInquiriesCount > 0
+                                            ? t('dashboard.inquiries.badge', {
+                                                  count: newInquiriesCount,
+                                              })
+                                            : t(
+                                                  'dashboard.inquiries.badgeSynced',
+                                              )}
                                     </AdminStatusBadge>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
@@ -293,27 +323,74 @@ export default function Dashboard({
                             </Link>
                         </div>
 
-                        <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/90 bg-background/60 px-6 py-10 text-center">
-                            <div className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-                                <Inbox className="size-5" />
+                        {recentInquiries.length === 0 ? (
+                            <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/90 bg-background/60 px-6 py-10 text-center">
+                                <div className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+                                    <Inbox className="size-5" />
+                                </div>
+                                <h3 className="mt-3 text-sm font-semibold text-foreground">
+                                    {t('dashboard.inquiries.emptyTitle')}
+                                </h3>
+                                <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                                    {t('dashboard.inquiries.emptyDescPrefix')}
+                                    <code>contact_inquiries</code>
+                                    {t('dashboard.inquiries.emptyDescSuffix')}
+                                </p>
+                                <Link
+                                    href={inquiriesIndex()}
+                                    prefetch
+                                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-brand-primary/50 hover:text-brand-secondary dark:hover:text-brand-primary"
+                                >
+                                    <Mail className="size-3.5 text-brand-primary" />
+                                    {t('dashboard.inquiries.inspectShell')}
+                                </Link>
                             </div>
-                            <h3 className="mt-3 text-sm font-semibold text-foreground">
-                                {t('dashboard.inquiries.emptyTitle')}
-                            </h3>
-                            <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
-                                {t('dashboard.inquiries.emptyDescPrefix')}
-                                <code>contact_inquiries</code>
-                                {t('dashboard.inquiries.emptyDescSuffix')}
-                            </p>
-                            <Link
-                                href={inquiriesIndex()}
-                                prefetch
-                                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-brand-primary/50 hover:text-brand-secondary dark:hover:text-brand-primary"
-                            >
-                                <Mail className="size-3.5 text-brand-primary" />
-                                {t('dashboard.inquiries.inspectShell')}
-                            </Link>
-                        </div>
+                        ) : (
+                            <div className="mt-4 flex flex-1 flex-col justify-between divide-y divide-border/70">
+                                {recentInquiries.map((inquiry) => (
+                                    <Link
+                                        key={inquiry.id}
+                                        href={inquiryShow(inquiry.id)}
+                                        className="flex flex-col justify-between gap-2 py-3 first:pt-1 last:pb-0 hover:opacity-90 sm:flex-row sm:items-center"
+                                    >
+                                        <div className="min-w-0 space-y-0.5">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="truncate text-sm font-semibold text-foreground">
+                                                    {inquiry.name}
+                                                </span>
+                                                <AdminStatusBadge
+                                                    tone={
+                                                        inquiry.status === 'new'
+                                                            ? 'brand'
+                                                            : inquiry.status ===
+                                                                'contacted'
+                                                              ? 'ready'
+                                                              : inquiry.status ===
+                                                                  'read'
+                                                                ? 'pending'
+                                                                : 'neutral'
+                                                    }
+                                                >
+                                                    {t(
+                                                        `admin.inquiries.status.${inquiry.status}`,
+                                                    )}
+                                                </AdminStatusBadge>
+                                            </div>
+                                            <p className="truncate text-xs text-muted-foreground">
+                                                {inquiry.email} ·{' '}
+                                                {inquiry.message_excerpt}
+                                            </p>
+                                        </div>
+                                        <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                                            {formatEditorDateTime(
+                                                inquiry.created_at,
+                                                dateLocale,
+                                            )}
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     {/* Quick Actions Card */}

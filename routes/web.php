@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminPageController;
+use App\Http\Controllers\Admin\ContactInquiryController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\PageManagementController;
 use App\Http\Controllers\LocaleController;
@@ -14,6 +15,9 @@ Route::get('/about', [PublicPageController::class, 'about'])->name('about');
 Route::get('/contact', [PublicPageController::class, 'contact'])->name(
     'contact',
 );
+Route::post('/contact', [PublicPageController::class, 'storeContact'])
+    ->middleware('throttle:contact-inquiry')
+    ->name('contact.store');
 
 Route::get('/media/{media}', [MediaController::class, 'show'])
     ->whereNumber('media')
@@ -89,9 +93,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->whereNumber('media')
                 ->name('media.destroy');
             Route::get('inquiries', [
-                AdminPageController::class,
-                'inquiries',
+                ContactInquiryController::class,
+                'index',
             ])->name('inquiries.index');
+            Route::get('inquiries/{inquiry}', [
+                ContactInquiryController::class,
+                'show',
+            ])
+                ->whereNumber('inquiry')
+                ->name('inquiries.show');
+            Route::post('inquiries/{inquiry}/read', [
+                ContactInquiryController::class,
+                'markAsRead',
+            ])
+                ->whereNumber('inquiry')
+                ->name('inquiries.read');
+            Route::patch('inquiries/{inquiry}/status', [
+                ContactInquiryController::class,
+                'updateStatus',
+            ])
+                ->whereNumber('inquiry')
+                ->name('inquiries.status.update');
             Route::get('preview', [
                 AdminPageController::class,
                 'preview',

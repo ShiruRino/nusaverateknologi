@@ -69,5 +69,7 @@
     "This field may not exceed :max characters after sanitization.": "Kolom ini tidak boleh melebihi :max karakter setelah sanitasi.",
     "Please select a valid media asset.": "Pilih aset media yang valid.",
     "The selected media asset identifier is invalid.": "ID aset media yang dipilih tidak valid.",
-    "The selected option is invalid.": "Pilihan yang dipilih tidak valid."
+    "The selected option is invalid.": "Pilihan yang dipilih tidak valid.",
+    "Inquiry status updated.": "Status pesan kontak berhasil diperbarui.",
+    "Inquiry status is already up to date.": "Status pesan kontak sudah sesuai."
 }

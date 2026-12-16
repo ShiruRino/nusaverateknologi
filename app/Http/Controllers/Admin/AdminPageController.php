@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContactInquiry;
 use App\Models\User;
 use App\Services\PageContentSnapshotService;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,17 +32,39 @@ class AdminPageController extends Controller
             ),
         );
 
+        $newInquiriesCount = ContactInquiry::query()
+            ->where('status', ContactInquiry::STATUS_NEW)
+            ->count();
+        $totalInquiriesCount = ContactInquiry::query()->count();
+        $recentInquiries = ContactInquiry::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(4)
+            ->get(['id', 'name', 'email', 'message', 'status', 'created_at'])
+            ->map(static function (ContactInquiry $inquiry): array {
+                $singleLine = (string) preg_replace('/\s+/u', ' ', trim($inquiry->message));
+
+                return [
+                    'id' => $inquiry->id,
+                    'name' => $inquiry->name,
+                    'email' => $inquiry->email,
+                    'message_excerpt' => Str::limit($singleLine, 100),
+                    'status' => $inquiry->status,
+                    'created_at' => $inquiry->created_at?->toIso8601String(),
+                ];
+            })
+            ->values()
+            ->all();
+
         return Inertia::render('dashboard', [
             'adminUsersCount' => User::query()->count(),
             'fixedPages' => $this->snapshotService->fixedPagesMetadata(),
             'unpublishedPagesCount' => $unpublishedPagesCount,
             'publishedPagesCount' => $publishedPagesCount,
+            'newInquiriesCount' => $newInquiriesCount,
+            'totalInquiriesCount' => $totalInquiriesCount,
+            'recentInquiries' => $recentInquiries,
         ]);
-    }
-
-    public function inquiries(): Response
-    {
-        return Inertia::render('admin/inquiries');
     }
 
     public function preview(): Response
